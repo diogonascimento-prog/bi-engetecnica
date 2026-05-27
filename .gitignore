@@ -1,6 +1,8 @@
-__pycache__/
-*.py[cod]
 *.xlsx
-*.xls
-.DS_Store
-Thumbs.db
+*.py
+*.ps1
+*.bat
+temp_*.xlsx
+__pycache__/
+.claude/
+data.json

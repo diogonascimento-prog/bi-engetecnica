@@ -4,505 +4,146 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>ENGETECNICA — Dashboard Financeiro</title>
-<!-- fonts loaded async to avoid render blocking -->
-<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <style>
-/* ── Reset & base ─────────────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  --bg:       #080c18;
-  --bg2:      #0d1224;
-  --card:     #111827;
-  --card2:    #161f33;
-  --border:   rgba(255,255,255,0.07);
-  --blue:     #4361EE;
-  --blue2:    #7C8FF5;
-  --green:    #10B981;
-  --green2:   #34D399;
-  --red:      #EF4444;
-  --red2:     #F87171;
-  --amber:    #F59E0B;
-  --text1:    #E8EDF5;
-  --text2:    #8896AB;
-  --text3:    #4B5A6E;
-  --font:     'Inter', system-ui, sans-serif;
-  --mono:     'JetBrains Mono', monospace;
-  --radius:   10px;
-  --shadow:   0 4px 24px rgba(0,0,0,0.4);
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080c18;--bg2:#0d1224;--card:#111827;--card2:#161f33;
+  --border:rgba(255,255,255,0.07);
+  --blue:#4361EE;--blue2:#7C8FF5;
+  --green:#10B981;--green2:#34D399;
+  --red:#EF4444;--red2:#F87171;
+  --amber:#F59E0B;
+  --text1:#E8EDF5;--text2:#8896AB;--text3:#4B5A6E;
+  --font:'Segoe UI',system-ui,sans-serif;
+  --mono:'Consolas','Courier New',monospace;
+  --r:10px;
 }
-html { height: 100%; overflow: hidden; }
-body {
-  height: 100%;
-  overflow: hidden;
-  background: var(--bg);
-  color: var(--text1);
-  font-family: var(--font);
-  font-size: 13px;
-  display: flex;
-  flex-direction: column;
-}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text1);font-family:var(--font);font-size:13px;display:flex;flex-direction:column}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
 
-/* ── Scrollbar ────────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+/* TICKER */
+#ticker-wrap{height:42px;background:linear-gradient(90deg,#060918,#0d1329 40%,#0d1329 60%,#060918);border-bottom:1px solid var(--border);overflow:hidden;display:flex;align-items:center;position:relative;flex-shrink:0}
+#ticker-wrap::before,#ticker-wrap::after{content:'';position:absolute;top:0;bottom:0;width:80px;z-index:2;pointer-events:none}
+#ticker-wrap::before{left:0;background:linear-gradient(90deg,#060918,transparent)}
+#ticker-wrap::after{right:0;background:linear-gradient(-90deg,#060918,transparent)}
+.ticker-label{flex-shrink:0;background:var(--blue);color:#fff;font-weight:700;font-size:11px;letter-spacing:1px;padding:4px 14px;height:100%;display:flex;align-items:center;position:relative;z-index:3}
+.ticker-label::after{content:'';position:absolute;right:-12px;top:0;bottom:0;width:12px;background:inherit;clip-path:polygon(0 0,0 100%,100% 100%)}
+#ticker-track{display:flex;align-items:center;white-space:nowrap;animation:ticker-scroll 55s linear infinite;padding-left:20px}
+#ticker-track:hover{animation-play-state:paused}
+@keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.tick-item{display:inline-flex;align-items:center;gap:6px;margin-right:36px;font-size:12px}
+.tick-name{font-weight:600;color:var(--text1)}
+.tick-pct{font-family:var(--mono);font-size:11px;font-weight:600}
+.tick-sep{color:var(--text3);margin-right:16px;font-size:18px}
+.pos{color:var(--green2)}.neg{color:var(--red2)}
 
-/* ── TICKER ───────────────────────────────────────────────────── */
-#ticker-wrap {
-  height: 42px;
-  background: linear-gradient(90deg, #060918 0%, #0d1329 40%, #0d1329 60%, #060918 100%);
-  border-bottom: 1px solid var(--border);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  position: relative;
-  z-index: 100;
-  flex-shrink: 0;
-}
-#ticker-wrap::before, #ticker-wrap::after {
-  content: '';
-  position: absolute;
-  top: 0; bottom: 0;
-  width: 80px;
-  z-index: 2;
-  pointer-events: none;
-}
-#ticker-wrap::before { left: 0;  background: linear-gradient(90deg, #060918, transparent); }
-#ticker-wrap::after  { right: 0; background: linear-gradient(-90deg, #060918, transparent); }
-.ticker-label {
-  flex-shrink: 0;
-  background: var(--blue);
-  color: #fff;
-  font-weight: 700;
-  font-size: 11px;
-  letter-spacing: 1px;
-  padding: 4px 14px;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  position: relative;
-  z-index: 3;
-}
-.ticker-label::after {
-  content: '';
-  position: absolute;
-  right: -12px; top: 0; bottom: 0;
-  width: 12px;
-  background: inherit;
-  clip-path: polygon(0 0, 0 100%, 100% 100%);
-}
-#ticker-track {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-  animation: ticker-scroll 55s linear infinite;
-  padding-left: 20px;
-}
-#ticker-track:hover { animation-play-state: paused; }
-@keyframes ticker-scroll {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-.tick-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-right: 40px;
-  font-size: 12px;
-}
-.tick-name { font-weight: 600; color: var(--text1); letter-spacing: 0.3px; }
-.tick-pct  { font-family: var(--mono); font-size: 11px; font-weight: 600; }
-.tick-arr  { font-size: 11px; }
-.tick-val  { font-family: var(--mono); font-size: 11px; }
-.tick-sep  { color: var(--text3); margin-right: 20px; font-size: 16px; }
-.positive  { color: var(--green2); }
-.negative  { color: var(--red2); }
+/* LAYOUT */
+#app{display:flex;flex:1;min-height:0;overflow:hidden}
+aside{width:215px;min-width:215px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px;gap:10px}
 
-/* ── Layout ───────────────────────────────────────────────────── */
-#ticker-wrap { flex-shrink: 0; }
-#app {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-aside {
-  width: 220px;
-  min-width: 220px;
-  background: var(--bg2);
-  border-right: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding: 14px;
-  gap: 12px;
-}
+/* LOGO */
+.logo-wrap{padding:14px 14px 10px;border-bottom:1px solid var(--border);flex-shrink:0}
+.logo-row{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.logo-icon{width:30px;height:30px;background:linear-gradient(135deg,var(--blue),#7C3AED);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.logo-name{font-size:12px;font-weight:800;letter-spacing:1.5px}
+.logo-sub{font-size:8.5px;color:var(--text3);letter-spacing:2px;padding-left:38px}
+.live-badge{display:flex;align-items:center;gap:5px;margin-top:7px;font-size:9px;color:var(--text3)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.5)}50%{box-shadow:0 0 0 4px rgba(16,185,129,0)}}
 
-/* ── Logo ─────────────────────────────────────────────────────── */
-.logo-wrap {
-  padding: 16px 16px 12px;
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-}
-.logo-top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-.logo-icon {
-  width: 32px; height: 32px;
-  background: linear-gradient(135deg, var(--blue), #7C3AED);
-  border-radius: 8px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 16px;
-}
-.logo-name { font-size: 13px; font-weight: 800; letter-spacing: 1.5px; color: var(--text1); }
-.logo-sub  { font-size: 9px; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; padding-left: 40px; }
-.live-badge {
-  display: flex; align-items: center; gap: 5px;
-  margin-top: 8px;
-  font-size: 9.5px; color: var(--text3);
-}
-.live-dot {
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: var(--green);
-  animation: pulse 2s ease infinite;
-}
-@keyframes pulse {
-  0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.5); }
-  50%      { box-shadow: 0 0 0 5px rgba(16,185,129,0); }
-}
+/* FILTERS */
+.filter-section{padding:10px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.filter-section h4{font-size:8.5px;font-weight:700;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase;margin-bottom:9px}
+.fg{margin-bottom:8px}
+.fg label{display:block;font-size:9.5px;color:var(--text2);margin-bottom:3px;font-weight:500}
+.fg select{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text1);padding:5px 7px;border-radius:6px;font-size:11px;font-family:var(--font);cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238896AB'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;transition:border-color .2s}
+.fg select:focus{outline:none;border-color:var(--blue)}
+.date-pair{display:flex;gap:5px}
+.date-pair input[type=date]{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text1);padding:4px 5px;border-radius:6px;font-size:10px;min-width:0;color-scheme:dark;transition:border-color .2s}
+.date-pair input[type=date]:focus{outline:none;border-color:var(--blue)}
 
-/* ── Filters ──────────────────────────────────────────────────── */
-.filter-section {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-}
-.filter-section h4 {
-  font-size: 9px; font-weight: 700; letter-spacing: 1.5px;
-  color: var(--text3); text-transform: uppercase; margin-bottom: 10px;
-}
-.filter-group { margin-bottom: 9px; }
-.filter-group label { display: block; font-size: 10px; color: var(--text2); margin-bottom: 4px; font-weight: 500; }
-.filter-group select {
-  width: 100%;
-  background: var(--card);
-  border: 1px solid var(--border);
-  color: var(--text1);
-  padding: 5px 8px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-family: var(--font);
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238896AB'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 8px center;
-  transition: border-color .2s;
-}
-.filter-group select:hover { border-color: var(--blue); }
-.filter-group select:focus { outline: none; border-color: var(--blue); }
-.date-pair { display: flex; gap: 6px; }
-.date-pair input[type=date] {
-  flex: 1;
-  background: var(--card);
-  border: 1px solid var(--border);
-  color: var(--text1);
-  padding: 5px 6px;
-  border-radius: 6px;
-  font-size: 10px;
-  font-family: var(--font);
-  min-width: 0;
-  transition: border-color .2s;
-  color-scheme: dark;
-}
-.date-pair input[type=date]:focus { outline: none; border-color: var(--blue); }
+/* MAP SVG */
+.map-section{flex:1;min-height:120px;padding:8px 10px;border-top:1px solid var(--border)}
+.map-section h4{font-size:8.5px;font-weight:700;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase;margin-bottom:5px}
+#svg-map{width:100%;height:calc(100% - 20px)}
+.city-popup{position:absolute;background:rgba(10,14,26,.97);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:11px;pointer-events:none;display:none;z-index:10;min-width:155px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 
-/* ── Map (SVG embed) ──────────────────────────────────────────── */
-.map-section {
-  flex: 1; min-height: 160px; padding: 8px 10px 10px;
-  position: relative; overflow: hidden;
-  border-top: 1px solid var(--border);
-}
-.map-section h4 {
-  font-size: 9px; font-weight: 700; letter-spacing: 1.5px;
-  color: var(--text3); text-transform: uppercase; margin-bottom: 6px;
-}
-#svg-map { width: 100%; height: calc(100% - 22px); }
-.city-dot { cursor: pointer; transition: r .15s; }
-.city-dot:hover { r: 7; }
-.city-label {
-  font-size: 9px; fill: var(--text2); font-family: var(--font);
-  pointer-events: none;
-}
-.city-popup {
-  position: absolute;
-  background: rgba(10,14,26,0.97);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 11px;
-  font-size: 11px;
-  pointer-events: none;
-  display: none;
-  z-index: 10;
-  min-width: 160px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
-}
+/* KPI */
+.kpi-row{display:flex;gap:9px;flex-shrink:0}
+.kpi-card{flex:1;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+.kpi-card:hover{transform:translateY(-1px);border-color:rgba(67,97,238,.3)}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kc-r::before{background:linear-gradient(90deg,var(--green),var(--green2))}
+.kc-c::before{background:linear-gradient(90deg,var(--red),var(--red2))}
+.kc-e::before{background:linear-gradient(90deg,var(--blue),var(--blue2))}
+.kc-m::before{background:linear-gradient(90deg,var(--amber),#FDE68A)}
+.kpi-label{font-size:9.5px;font-weight:600;letter-spacing:.8px;color:var(--text2);text-transform:uppercase;margin-bottom:6px}
+.kpi-value{font-size:20px;font-weight:700;color:var(--text1);font-family:var(--mono);line-height:1}
+.kpi-sub{font-size:9px;color:var(--text3);margin-top:4px}
 
-/* ── KPI Row ──────────────────────────────────────────────────── */
-.kpi-row { display: flex; gap: 10px; flex-shrink: 0; }
-.kpi-card {
-  flex: 1;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  position: relative;
-  overflow: hidden;
-  transition: transform .2s, border-color .2s;
-}
-.kpi-card:hover { transform: translateY(-1px); border-color: rgba(67,97,238,.35); }
-.kpi-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-}
-.kpi-receita::before { background: linear-gradient(90deg, var(--green), var(--green2)); }
-.kpi-custo::before   { background: linear-gradient(90deg, var(--red), var(--red2)); }
-.kpi-ebitda::before  { background: linear-gradient(90deg, var(--blue), var(--blue2)); }
-.kpi-margem::before  { background: linear-gradient(90deg, var(--amber), #FDE68A); }
-.kpi-label {
-  font-size: 10px; font-weight: 600; letter-spacing: 0.8px;
-  color: var(--text2); text-transform: uppercase; margin-bottom: 8px;
-}
-.kpi-value {
-  font-size: 22px; font-weight: 700; color: var(--text1);
-  font-family: var(--mono); line-height: 1;
-}
-.kpi-sub { font-size: 9.5px; color: var(--text3); margin-top: 5px; }
-.kpi-glow {
-  position: absolute;
-  bottom: -10px; right: -10px;
-  width: 60px; height: 60px;
-  border-radius: 50%;
-  opacity: 0.07;
-  filter: blur(12px);
-}
-.kpi-receita .kpi-glow { background: var(--green); }
-.kpi-custo   .kpi-glow { background: var(--red); }
-.kpi-ebitda  .kpi-glow { background: var(--blue); }
-.kpi-margem  .kpi-glow { background: var(--amber); }
+/* CHARTS */
+.charts-row{display:flex;gap:9px;flex:1;min-height:0}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.cc-lg{flex:1.6}.cc-sm{flex:1}
+.chart-header{padding:9px 12px 7px;border-bottom:1px solid var(--border);flex-shrink:0}
+.chart-title{font-size:11px;font-weight:600;color:var(--text1)}
+.chart-sub{font-size:9px;color:var(--text3);margin-top:2px}
+.chart-body{flex:1;padding:7px 9px;min-height:0;position:relative}
 
-/* ── Charts Row ───────────────────────────────────────────────── */
-.charts-row { display: flex; gap: 10px; flex: 1; min-height: 0; }
-.chart-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  min-height: 0;
-}
-.chart-card-large { flex: 1.6; }
-.chart-card-small { flex: 1; }
-.chart-header {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 10px 14px 8px;
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-}
-.chart-title { font-size: 11px; font-weight: 600; color: var(--text1); }
-.chart-subtitle { font-size: 9.5px; color: var(--text3); }
-.chart-body { flex: 1; padding: 8px 10px; min-height: 0; position: relative; }
-
-/* ── Table Section ────────────────────────────────────────────── */
-.table-section {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  flex-shrink: 0;
-}
-.table-header {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 9px 14px;
-  background: var(--card2);
-  border-bottom: 1px solid var(--border);
-}
-.table-header span { font-size: 11px; font-weight: 600; color: var(--text1); }
-.table-scroll { overflow-x: auto; max-height: 180px; overflow-y: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-thead th {
-  background: var(--card2);
-  color: var(--text2);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  padding: 7px 12px;
-  text-align: left;
-  position: sticky; top: 0; z-index: 1;
-  white-space: nowrap;
-  border-bottom: 1px solid var(--border);
-}
-thead th.right { text-align: right; }
-tbody tr { border-bottom: 1px solid rgba(255,255,255,0.03); transition: background .15s; }
-tbody tr:hover { background: rgba(255,255,255,0.03); }
-tbody tr.total-row {
-  background: rgba(67,97,238,0.08);
-  border-top: 1px solid rgba(67,97,238,0.2);
-  font-weight: 600;
-}
-tbody td { padding: 7px 12px; color: var(--text2); white-space: nowrap; }
-tbody td.nome { color: var(--text1); font-weight: 500; }
-tbody td.num  { text-align: right; font-family: var(--mono); font-size: 11px; }
-.badge {
-  display: inline-block;
-  font-size: 9.5px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 20px;
-  font-family: var(--mono);
-}
-.badge-green { background: rgba(16,185,129,.15); color: var(--green2); }
-.badge-red   { background: rgba(239,68,68,.15);  color: var(--red2); }
-.badge-amber { background: rgba(245,158,11,.15); color: #FCD34D; }
-
-/* ── Animations ───────────────────────────────────────────────── */
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.fade-in { animation: fade-up .5s ease both; }
-.fade-in:nth-child(1) { animation-delay: .05s; }
-.fade-in:nth-child(2) { animation-delay: .10s; }
-.fade-in:nth-child(3) { animation-delay: .15s; }
-.fade-in:nth-child(4) { animation-delay: .20s; }
-
-/* ── Loading overlay ──────────────────────────────────────────── */
-#loading {
-  position: fixed; inset: 0;
-  background: var(--bg);
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  gap: 16px; z-index: 9999;
-  transition: opacity .4s;
-}
-.spinner {
-  width: 40px; height: 40px;
-  border: 3px solid var(--border);
-  border-top-color: var(--blue);
-  border-radius: 50%;
-  animation: spin .8s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-#loading p { color: var(--text3); font-size: 12px; }
-
-/* ── Error message ────────────────────────────────────────────── */
-#error-msg {
-  display: none;
-  position: fixed; inset: 0;
-  background: var(--bg);
-  align-items: center; justify-content: center;
-  flex-direction: column; gap: 12px; z-index: 9999;
-}
-#error-msg h2 { color: var(--red2); font-size: 18px; }
-#error-msg p  { color: var(--text2); font-size: 13px; max-width: 400px; text-align: center; }
-#error-msg code { color: var(--blue2); font-family: var(--mono); font-size: 12px; }
-
-/* (map markers handled by SVG inline styles) */
-
-/* ── Responsive tweaks ────────────────────────────────────────── */
-@media (max-width: 1100px) {
-  aside { width: 185px; min-width: 185px; }
-  .kpi-value { font-size: 18px; }
-}
+/* TABLE */
+.table-section{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;flex-shrink:0}
+.table-header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--card2);border-bottom:1px solid var(--border)}
+.table-header span{font-size:10.5px;font-weight:600}
+.tscroll{overflow-x:auto;max-height:175px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead th{background:var(--card2);color:var(--text2);font-size:9px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;padding:6px 10px;text-align:left;position:sticky;top:0;z-index:1;white-space:nowrap;border-bottom:1px solid var(--border)}
+th.r{text-align:right}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.03);transition:background .15s}
+tbody tr:hover{background:rgba(255,255,255,.03)}
+tbody tr.tot{background:rgba(67,97,238,.08);border-top:1px solid rgba(67,97,238,.2);font-weight:600}
+td{padding:6px 10px;color:var(--text2);white-space:nowrap}
+td.nm{color:var(--text1);font-weight:500}
+td.n{text-align:right;font-family:var(--mono);font-size:10.5px}
+.badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;font-family:var(--mono)}
+.bg{background:rgba(16,185,129,.15);color:var(--green2)}.br{background:rgba(239,68,68,.15);color:var(--red2)}
 </style>
 </head>
 <body>
 
-<!-- Loading -->
-<div id="loading">
-  <div class="spinner"></div>
-  <p>Carregando dados…</p>
-</div>
-
-<!-- Error -->
-<div id="error-msg" style="display:none;flex-direction:column;align-items:center;justify-content:center;position:fixed;inset:0;background:var(--bg);gap:12px;z-index:9999;">
-  <h2>⚠ Não foi possível carregar data.json</h2>
-  <p>Execute <code>python excel_to_json.py</code> para gerar os dados,<br>
-     depois sirva o site via <code>python -m http.server 8080</code> ou GitHub Pages.</p>
-</div>
-
-<!-- Ticker -->
 <div id="ticker-wrap">
   <div class="ticker-label">ENGETECNICA</div>
-  <div id="ticker-track"><!-- preenchido por JS --></div>
+  <div id="ticker-track"></div>
 </div>
 
-<!-- App -->
 <div id="app">
-
-  <!-- ── Sidebar ─────────────────────────────────────────────── -->
   <aside>
     <div class="logo-wrap">
-      <div class="logo-top">
-        <div class="logo-icon">⚡</div>
+      <div class="logo-row">
+        <div class="logo-icon">&#9889;</div>
         <div class="logo-name">ENGETECNICA</div>
       </div>
-      <div class="logo-sub">Engenharia e Construção</div>
-      <div class="live-badge">
-        <div class="live-dot"></div>
-        <span id="last-update">—</span>
-      </div>
+      <div class="logo-sub">ENGENHARIA E CONSTRUCAO</div>
+      <div class="live-badge"><div class="live-dot"></div><span id="upd-lbl"></span></div>
     </div>
 
     <div class="filter-section">
       <h4>Filtros</h4>
-
-      <div class="filter-group">
-        <label>Cidade</label>
-        <select id="f-cidade">
-          <option value="">Todas</option>
-        </select>
-      </div>
-
-      <div class="filter-group">
-        <label>Obra</label>
-        <select id="f-obra">
-          <option value="">Todas</option>
-        </select>
-      </div>
-
-      <div class="filter-group">
-        <label>Período — de</label>
+      <div class="fg"><label>Cidade</label><select id="f-cidade"><option value="">Todas</option></select></div>
+      <div class="fg"><label>Obra</label><select id="f-obra"><option value="">Todas</option></select></div>
+      <div class="fg"><label>Periodo — de / ate</label>
         <div class="date-pair">
-          <input type="date" id="f-date-from">
-          <input type="date" id="f-date-to">
+          <input type="date" id="f-from">
+          <input type="date" id="f-to">
         </div>
       </div>
     </div>
 
-    <!-- Map -->
     <div class="map-section">
-      <h4>Localização das Obras</h4>
+      <h4>Localizacao das Obras</h4>
       <svg id="svg-map" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
-        <!-- Brazil simplified outline -->
         <path d="M96,4 L104,6 L112,5 L118,9 L122,14 L126,12 L132,15 L136,22 L138,30
                  L143,35 L148,38 L152,44 L156,52 L158,62 L160,72 L162,80 L165,88
                  L168,95 L170,102 L170,110 L168,118 L165,125 L162,132 L158,138
@@ -514,553 +155,278 @@ tbody td.num  { text-align: right; font-family: var(--mono); font-size: 11px; }
                  L32,82 L30,76 L29,70 L30,64 L32,58 L36,53 L40,49 L44,46 L48,44
                  L52,42 L56,40 L60,38 L64,36 L68,35 L72,34 L76,33 L80,30 L84,27
                  L88,23 L92,18 L94,12 Z"
-              fill="rgba(30,42,64,0.6)" stroke="rgba(67,97,238,0.35)" stroke-width="0.8"/>
-        <!-- Amazon river suggestion -->
-        <path d="M36,75 Q60,70 80,68 Q100,66 120,70 Q140,74 160,72"
-              fill="none" stroke="rgba(67,97,238,0.12)" stroke-width="0.5"/>
-        <!-- City markers rendered by JS -->
+              fill="rgba(30,42,64,0.6)" stroke="rgba(67,97,238,0.3)" stroke-width="0.8"/>
         <g id="svg-cities"></g>
       </svg>
       <div class="city-popup" id="city-popup"></div>
     </div>
   </aside>
 
-  <!-- ── Main ───────────────────────────────────────────────── -->
   <main>
-
-    <!-- KPIs -->
     <div class="kpi-row">
-      <div class="kpi-card kpi-receita fade-in">
-        <div class="kpi-label">Faturamento Total</div>
-        <div class="kpi-value" id="kpi-receita">—</div>
-        <div class="kpi-sub" id="kpi-receita-sub"></div>
-        <div class="kpi-glow"></div>
-      </div>
-      <div class="kpi-card kpi-custo fade-in">
-        <div class="kpi-label">Custo Total</div>
-        <div class="kpi-value" id="kpi-custo">—</div>
-        <div class="kpi-sub" id="kpi-custo-sub"></div>
-        <div class="kpi-glow"></div>
-      </div>
-      <div class="kpi-card kpi-ebitda fade-in">
-        <div class="kpi-label">EBITDA</div>
-        <div class="kpi-value" id="kpi-ebitda">—</div>
-        <div class="kpi-sub" id="kpi-ebitda-sub"></div>
-        <div class="kpi-glow"></div>
-      </div>
-      <div class="kpi-card kpi-margem fade-in">
-        <div class="kpi-label">Margem</div>
-        <div class="kpi-value" id="kpi-margem">—</div>
-        <div class="kpi-sub" id="kpi-margem-sub">sobre receita</div>
-        <div class="kpi-glow"></div>
-      </div>
+      <div class="kpi-card kc-r"><div class="kpi-label">Faturamento Total</div><div class="kpi-value" id="kv-r">--</div><div class="kpi-sub" id="ks-r"></div></div>
+      <div class="kpi-card kc-c"><div class="kpi-label">Custo Total</div><div class="kpi-value" id="kv-c">--</div><div class="kpi-sub" id="ks-c"></div></div>
+      <div class="kpi-card kc-e"><div class="kpi-label">EBITDA</div><div class="kpi-value" id="kv-e">--</div><div class="kpi-sub" id="ks-e"></div></div>
+      <div class="kpi-card kc-m"><div class="kpi-label">Margem</div><div class="kpi-value" id="kv-m">--</div><div class="kpi-sub">sobre receita</div></div>
     </div>
 
-    <!-- Charts -->
     <div class="charts-row">
-      <div class="chart-card chart-card-large">
-        <div class="chart-header">
-          <div>
-            <div class="chart-title">Receita · Custo · Acumulado</div>
-            <div class="chart-subtitle">Evolução mensal e acumulado por período</div>
-          </div>
-        </div>
-        <div class="chart-body">
-          <canvas id="chart-monthly"></canvas>
-        </div>
+      <div class="chart-card cc-lg">
+        <div class="chart-header"><div class="chart-title">Receita · Custo · Acumulado</div><div class="chart-sub">Evolucao mensal e acumulado por periodo</div></div>
+        <div class="chart-body"><canvas id="ch-monthly"></canvas></div>
       </div>
-      <div class="chart-card chart-card-small">
-        <div class="chart-header">
-          <div>
-            <div class="chart-title">Receita × Custo por Obra</div>
-            <div class="chart-subtitle">Comparativo entre projetos</div>
-          </div>
-        </div>
-        <div class="chart-body">
-          <canvas id="chart-projects"></canvas>
-        </div>
+      <div class="chart-card cc-sm">
+        <div class="chart-header"><div class="chart-title">Receita x Custo por Obra</div><div class="chart-sub">Comparativo entre projetos</div></div>
+        <div class="chart-body"><canvas id="ch-proj"></canvas></div>
       </div>
     </div>
 
-    <!-- Table -->
     <div class="table-section">
       <div class="table-header">
         <span>Detalhamento por Obra</span>
-        <span id="table-period" style="font-size:9.5px;color:var(--text3);"></span>
+        <span id="tbl-period" style="font-size:9px;color:var(--text3)"></span>
       </div>
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Nome da tarefa</th>
-              <th>Cidade</th>
-              <th class="right">Receita</th>
-              <th class="right">Custo</th>
-              <th class="right">EBITDA</th>
-              <th class="right">% Custo / Receita</th>
-            </tr>
-          </thead>
-          <tbody id="tbody"></tbody>
-        </table>
+      <div class="tscroll">
+        <table><thead><tr>
+          <th>Nome da tarefa</th><th>Cidade</th>
+          <th class="r">Receita</th><th class="r">Custo</th>
+          <th class="r">EBITDA</th><th class="r">% Custo/Rec</th>
+        </tr></thead><tbody id="tbody"></tbody></table>
       </div>
     </div>
-
   </main>
-</div><!-- #app -->
+</div>
 
 <script>
-// ── Formatters ─────────────────────────────────────────────────────
-const BRL = new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL', maximumFractionDigits:2 });
-const PCT = new Intl.NumberFormat('pt-BR', { style:'percent', maximumFractionDigits:2 });
+// ── DADOS EMBUTIDOS ────────────────────────────────────────────────
+const DATA = {"updated_at":"27/05/2026 09:44","kpis":{"receita":223663111.39,"custo":147919525.17,"ebitda":75743586.22,"margem":33.87},"monthly":[{"date":"2022-03","receita":355238.1,"custo":0.0,"acc_receita":355238.1,"acc_custo":0.0},{"date":"2022-04","receita":895238.1,"custo":0.0,"acc_receita":1250476.19,"acc_custo":0.0},{"date":"2022-05","receita":930238.1,"custo":0.0,"acc_receita":2180714.29,"acc_custo":0.0},{"date":"2022-06","receita":358938.1,"custo":39391.5,"acc_receita":2539652.38,"acc_custo":39391.5},{"date":"2022-07","receita":299538.1,"custo":41042.65,"acc_receita":2839190.48,"acc_custo":80434.15},{"date":"2022-08","receita":257938.1,"custo":151666.46,"acc_receita":3097128.57,"acc_custo":232100.61},{"date":"2022-09","receita":175238.1,"custo":40709.37,"acc_receita":3272366.67,"acc_custo":272809.98},{"date":"2022-10","receita":176288.1,"custo":358.25,"acc_receita":3448654.76,"acc_custo":273168.23},{"date":"2022-11","receita":183038.1,"custo":2088.13,"acc_receita":3631692.86,"acc_custo":275256.36},{"date":"2022-12","receita":246538.1,"custo":3311.61,"acc_receita":3878230.95,"acc_custo":278567.97},{"date":"2023-01","receita":145238.1,"custo":227927.7,"acc_receita":4023469.05,"acc_custo":506495.67},{"date":"2023-02","receita":329038.1,"custo":12817.56,"acc_receita":4352507.14,"acc_custo":519313.23},{"date":"2023-03","receita":531638.1,"custo":44784.5,"acc_receita":4884145.24,"acc_custo":564097.73},{"date":"2023-04","receita":242348.1,"custo":28325.22,"acc_receita":5126493.33,"acc_custo":592422.95},{"date":"2023-05","receita":248738.1,"custo":87315.14,"acc_receita":5375231.43,"acc_custo":679738.09},{"date":"2023-06","receita":202438.1,"custo":85603.0,"acc_receita":5577669.52,"acc_custo":765341.09},{"date":"2023-07","receita":241428.1,"custo":92988.93,"acc_receita":5819097.62,"acc_custo":858330.02},{"date":"2023-08","receita":231558.1,"custo":57328.49,"acc_receita":6050655.71,"acc_custo":915658.51},{"date":"2023-09","receita":293373.1,"custo":24873.33,"acc_receita":6344028.81,"acc_custo":940531.84},{"date":"2023-10","receita":175973.1,"custo":39352.58,"acc_receita":6520001.9,"acc_custo":979884.42},{"date":"2023-11","receita":277598.1,"custo":50368.37,"acc_receita":6797600.0,"acc_custo":1030252.79},{"date":"2023-12","receita":145238.1,"custo":96896.72,"acc_receita":6942838.1,"acc_custo":1127149.51},{"date":"2024-01","receita":445238.1,"custo":84814.95,"acc_receita":7388076.19,"acc_custo":1211964.46},{"date":"2024-02","receita":2817386.83,"custo":61596.31,"acc_receita":10205463.02,"acc_custo":1273560.77},{"date":"2024-03","receita":1498888.1,"custo":140980.94,"acc_receita":11704351.12,"acc_custo":1414541.71},{"date":"2024-04","receita":800836.86,"custo":569890.86,"acc_receita":12505187.98,"acc_custo":1984432.57},{"date":"2024-05","receita":969313.1,"custo":779971.22,"acc_receita":13474501.08,"acc_custo":2764403.79},{"date":"2024-06","receita":3091252.68,"custo":870372.3,"acc_receita":16565753.76,"acc_custo":3634776.09},{"date":"2024-07","receita":1790150.18,"custo":1569029.46,"acc_receita":18355903.94,"acc_custo":5203805.55},{"date":"2024-08","receita":2324831.91,"custo":2698775.46,"acc_receita":20680735.84,"acc_custo":7902581.01},{"date":"2024-09","receita":4172177.06,"custo":2634913.83,"acc_receita":24852912.91,"acc_custo":10537494.84},{"date":"2024-10","receita":3729977.11,"custo":2656567.4,"acc_receita":28582890.01,"acc_custo":13194062.24},{"date":"2024-11","receita":6721160.21,"custo":2520561.81,"acc_receita":35304050.23,"acc_custo":15714624.05},{"date":"2024-12","receita":3006303.79,"custo":4241247.47,"acc_receita":38310354.01,"acc_custo":19955871.52},{"date":"2025-01","receita":4763547.37,"custo":4434928.14,"acc_receita":43073901.38,"acc_custo":24390799.66},{"date":"2025-02","receita":9702977.2,"custo":3908651.7,"acc_receita":52776878.58,"acc_custo":28299451.36},{"date":"2025-03","receita":9908605.36,"custo":6613986.81,"acc_receita":62685483.94,"acc_custo":34913438.17},{"date":"2025-04","receita":8474141.51,"custo":6566993.37,"acc_receita":71159625.45,"acc_custo":41480431.54},{"date":"2025-05","receita":9493178.42,"custo":5470132.97,"acc_receita":80652803.87,"acc_custo":46950564.51},{"date":"2025-06","receita":8210974.09,"custo":6944278.62,"acc_receita":88863777.95,"acc_custo":53894843.13},{"date":"2025-07","receita":11352881.34,"custo":7369497.58,"acc_receita":100216659.3,"acc_custo":61264340.71},{"date":"2025-08","receita":8724727.63,"custo":7878804.98,"acc_receita":108941386.93,"acc_custo":69143145.69},{"date":"2025-09","receita":8726665.91,"custo":12328715.33,"acc_receita":117668052.84,"acc_custo":81471861.02},{"date":"2025-10","receita":9013398.97,"custo":7833293.48,"acc_receita":126681451.81,"acc_custo":89305154.5},{"date":"2025-11","receita":10174754.79,"custo":8705448.43,"acc_receita":136856206.6,"acc_custo":98010602.93},{"date":"2025-12","receita":9167505.74,"custo":11594046.21,"acc_receita":146023712.34,"acc_custo":109604649.14},{"date":"2026-01","receita":5448088.22,"custo":7205638.7,"acc_receita":151471800.56,"acc_custo":116810287.84},{"date":"2026-02","receita":7758940.44,"custo":6463909.51,"acc_receita":159230741.0,"acc_custo":123274197.35},{"date":"2026-03","receita":9474785.57,"custo":8116580.14,"acc_receita":168705526.58,"acc_custo":131390777.49},{"date":"2026-04","receita":11524247.8,"custo":8874551.99,"acc_receita":180229774.37,"acc_custo":140265329.48},{"date":"2026-05","receita":11502573.91,"custo":7654195.69,"acc_receita":191732348.28,"acc_custo":147919525.17},{"date":"2026-06","receita":9051031.91,"custo":0.0,"acc_receita":200783380.19,"acc_custo":147919525.17},{"date":"2026-07","receita":5454087.09,"custo":0.0,"acc_receita":206237467.28,"acc_custo":147919525.17},{"date":"2026-08","receita":4064233.55,"custo":0.0,"acc_receita":210301700.84,"acc_custo":147919525.17},{"date":"2026-09","receita":4073120.34,"custo":0.0,"acc_receita":214374821.18,"acc_custo":147919525.17},{"date":"2026-10","receita":2139578.84,"custo":0.0,"acc_receita":216514400.02,"acc_custo":147919525.17},{"date":"2026-11","receita":810293.14,"custo":0.0,"acc_receita":217324693.15,"acc_custo":147919525.17},{"date":"2026-12","receita":1274936.89,"custo":0.0,"acc_receita":218599630.04,"acc_custo":147919525.17},{"date":"2027-01","receita":2883783.35,"custo":0.0,"acc_receita":221483413.39,"acc_custo":147919525.17},{"date":"2027-02","receita":2179698.0,"custo":0.0,"acc_receita":223663111.39,"acc_custo":147919525.17}],"projects":[{"nome":"SE POT - ENGIE","cidade":"Pocoes","coords":[-14.527,-40.366],"receita":50506841.49,"custo":35650642.12,"ebitda":14856199.37,"pct_custo":70.59},{"nome":"SE MND - ENGIE","cidade":"Medeiros Neto","coords":[-17.373,-40.218],"receita":48442820.66,"custo":6777697.02,"ebitda":41665123.64,"pct_custo":13.99},{"nome":"SE PGR-ANANAI","cidade":"Ponta Grossa","coords":[-25.095,-50.162],"receita":32832028.92,"custo":34817750.1,"ebitda":-1985721.18,"pct_custo":106.05},{"nome":"SE ASSIS(REA)","cidade":"Assis","coords":[-22.663,-50.411],"receita":28520833.89,"custo":7672992.57,"ebitda":20847841.32,"pct_custo":26.9},{"nome":"SE CWB LESTE-ANANAI","cidade":"Curitiba","coords":[-25.43,-49.271],"receita":20379120.98,"custo":19403333.74,"ebitda":975787.24,"pct_custo":95.21},{"nome":"SE ASSIS-ANANAI","cidade":"Assis","coords":[-22.663,-50.411],"receita":19879423.32,"custo":27016248.45,"ebitda":-7136825.13,"pct_custo":135.9},{"nome":"SE PGR-ENGIE","cidade":"Ponta Grossa","coords":[-25.095,-50.162],"receita":14475665.72,"custo":4642499.25,"ebitda":9833166.47,"pct_custo":32.07},{"nome":"SE BATEIAS-ANANAI","cidade":"Bateias","coords":[-25.093,-49.651],"receita":8626376.41,"custo":11938361.92,"ebitda":-3311985.51,"pct_custo":138.39}]};
 
-function fmtMi(v) {
-  const abs = Math.abs(v);
-  if (abs >= 1e9) return (v / 1e9).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' Bi';
-  if (abs >= 1e6) return (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' Mi';
+// ── formatadores ───────────────────────────────────────────────────
+const BRL = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2});
+function fmtMi(v){
+  const a=Math.abs(v);
+  if(a>=1e9) return 'R$ '+(v/1e9).toLocaleString('pt-BR',{maximumFractionDigits:2})+' Bi';
+  if(a>=1e6) return 'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' Mi';
   return BRL.format(v);
 }
-function fmtBRL(v) { return BRL.format(v); }
-function fmtK(v)   {
-  const abs = Math.abs(v);
-  if (abs >= 1e9) return 'R$ ' + (v/1e9).toLocaleString('pt-BR',{maximumFractionDigits:2}) + ' Bi';
-  if (abs >= 1e6) return 'R$ ' + (v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2}) + ' Mi';
-  if (abs >= 1e3) return 'R$ ' + (v/1e3).toLocaleString('pt-BR',{maximumFractionDigits:1}) + ' K';
-  return BRL.format(v);
-}
-function fmtPct(v) { return v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%'; }
+function fmtPct(v){return v.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%'}
+const MO=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function ymLbl(ym){const[y,m]=ym.split('-');return MO[+m-1]+' '+y.slice(2)}
 
-// ── Number count-up animation ──────────────────────────────────────
-function countUp(el, target, suffix, duration = 900) {
-  const steps = 30, interval = duration / steps;
-  let i = 0;
-  const id = setInterval(() => {
-    i++;
-    const ease = 1 - Math.pow(1 - i/steps, 3);
-    el.textContent = fmtMi(target * ease) + (suffix || '');
-    if (i >= steps) { clearInterval(id); el.textContent = fmtMi(target) + (suffix || ''); }
-  }, interval);
-}
-function countUpPct(el, target, duration = 900) {
-  const steps = 30, interval = duration / steps;
-  let i = 0;
-  const id = setInterval(() => {
-    i++;
-    const ease = 1 - Math.pow(1 - i/steps, 3);
-    el.textContent = fmtPct(target * ease);
-    if (i >= steps) { clearInterval(id); el.textContent = fmtPct(target); }
-  }, interval);
-}
+// ── charts ─────────────────────────────────────────────────────────
+Chart.defaults.color='#8896AB';
+Chart.defaults.plugins.tooltip.backgroundColor='rgba(10,14,26,.95)';
+Chart.defaults.plugins.tooltip.borderColor='rgba(67,97,238,.3)';
+Chart.defaults.plugins.tooltip.borderWidth=1;
+Chart.defaults.plugins.tooltip.padding=10;
+Chart.defaults.plugins.tooltip.cornerRadius=8;
+let chM=null,chP=null;
 
-// ── State ──────────────────────────────────────────────────────────
-let RAW = null;
-let chartMonthly = null;
-let chartProjects = null;
-
-// ── Chart.js global defaults ───────────────────────────────────────
-Chart.defaults.color = '#8896AB';
-Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
-Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(10,14,26,0.95)';
-Chart.defaults.plugins.tooltip.titleColor = '#E8EDF5';
-Chart.defaults.plugins.tooltip.bodyColor = '#8896AB';
-Chart.defaults.plugins.tooltip.borderColor = 'rgba(67,97,238,0.35)';
-Chart.defaults.plugins.tooltip.borderWidth = 1;
-Chart.defaults.plugins.tooltip.padding = 10;
-Chart.defaults.plugins.tooltip.cornerRadius = 8;
-
-// ── Month label helper ────────────────────────────────────────────
-const MO = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-function ymLabel(ym) {
-  const [yr, mo] = ym.split('-');
-  return MO[parseInt(mo)-1] + ' ' + yr.slice(2);
-}
-
-// ── Ticker build ───────────────────────────────────────────────────
-function buildTicker(projects) {
-  const items = projects.map(p => {
-    const isGood = p.pct_custo < 100;
-    const arrow  = isGood ? '▲' : '▼';
-    const cls    = isGood ? 'positive' : 'negative';
-    const eSign  = p.ebitda >= 0 ? '' : '-';
-    const eVal   = 'R$ ' + Math.abs(p.ebitda / 1e6).toLocaleString('pt-BR',{maximumFractionDigits:2}) + ' Mi';
-    return `<span class="tick-item">
-      <span class="tick-name">${p.nome}</span>
-      <span class="tick-pct ${cls}">${fmtPct(p.pct_custo)}</span>
-      <span class="tick-arr ${cls}">${arrow}</span>
-      <span class="tick-val ${cls}">${eSign}${eVal}</span>
-    </span><span class="tick-sep">·</span>`;
-  }).join('');
-  // Duplicate for seamless loop
-  document.getElementById('ticker-track').innerHTML = items + items;
-}
-
-// ── Monthly chart ──────────────────────────────────────────────────
-function buildMonthlyChart(monthly) {
-  const ctx = document.getElementById('chart-monthly').getContext('2d');
-  if (chartMonthly) chartMonthly.destroy();
-
-  const labels       = monthly.map(m => m.date);
-  const dispLabels   = labels.map(ymLabel);
-  const dReceita     = monthly.map(m => m.receita);
-  const dCusto       = monthly.map(m => m.custo);
-  const dAccReceita  = monthly.map(m => m.acc_receita);
-  const dAccCusto    = monthly.map(m => m.acc_custo);
-
-  chartMonthly = new Chart(ctx, {
-    data: {
-      labels: dispLabels,
-      datasets: [
-        {
-          type: 'bar', label: 'Receita',
-          data: dReceita,
-          backgroundColor: 'rgba(16,185,129,0.70)',
-          borderColor: 'rgba(16,185,129,0.9)',
-          borderWidth: 1, borderRadius: 3,
-          yAxisID: 'y', order: 2
-        },
-        {
-          type: 'bar', label: 'Custo',
-          data: dCusto,
-          backgroundColor: 'rgba(239,68,68,0.70)',
-          borderColor: 'rgba(239,68,68,0.9)',
-          borderWidth: 1, borderRadius: 3,
-          yAxisID: 'y', order: 3
-        },
-        {
-          type: 'line', label: 'Acumulado Receita',
-          data: dAccReceita,
-          borderColor: '#34D399', backgroundColor: 'transparent',
-          borderWidth: 2.5, pointRadius: 0, tension: 0.35,
-          yAxisID: 'y2', order: 0
-        },
-        {
-          type: 'line', label: 'Acumulado Custo',
-          data: dAccCusto,
-          borderColor: '#F87171', backgroundColor: 'transparent',
-          borderWidth: 2.5, pointRadius: 0, tension: 0.35,
-          yAxisID: 'y2', order: 1
-        }
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
-      animation: { duration: 600 },
-      plugins: {
-        legend: {
-          display: true, position: 'top',
-          labels: { color: '#8896AB', font: { size: 10 }, boxWidth: 10, padding: 12 }
-        },
-        tooltip: {
-          callbacks: {
-            label: ctx => ` ${ctx.dataset.label}: ${fmtK(ctx.parsed.y)}`
-          }
-        }
-      },
-      scales: {
-        x: {
-          grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
-          ticks: { color: '#4B5A6E', font: { size: 10 }, maxTicksLimit: 16, maxRotation: 0 }
-        },
-        y: {
-          position: 'left',
-          grid: { color: 'rgba(255,255,255,0.04)' },
-          ticks: { color: '#4B5A6E', font: { size: 10 }, callback: v => fmtK(v) }
-        },
-        y2: {
-          position: 'right',
-          grid: { display: false },
-          ticks: { color: '#4B5A6E', font: { size: 10 }, callback: v => fmtK(v) }
-        }
+function buildMonthly(monthly){
+  const ctx=document.getElementById('ch-monthly').getContext('2d');
+  if(chM)chM.destroy();
+  const lbl=monthly.map(m=>ymLbl(m.date));
+  chM=new Chart(ctx,{
+    data:{labels:lbl,datasets:[
+      {type:'bar',label:'Receita',data:monthly.map(m=>m.receita),
+        backgroundColor:'rgba(16,185,129,.70)',borderColor:'rgba(16,185,129,.9)',
+        borderWidth:1,borderRadius:3,yAxisID:'y',order:2},
+      {type:'bar',label:'Custo',data:monthly.map(m=>m.custo),
+        backgroundColor:'rgba(239,68,68,.70)',borderColor:'rgba(239,68,68,.9)',
+        borderWidth:1,borderRadius:3,yAxisID:'y',order:3},
+      {type:'line',label:'Acumulado Receita',data:monthly.map(m=>m.acc_receita),
+        borderColor:'#34D399',backgroundColor:'transparent',borderWidth:2.5,
+        pointRadius:0,tension:.35,yAxisID:'y2',order:0},
+      {type:'line',label:'Acumulado Custo',data:monthly.map(m=>m.acc_custo),
+        borderColor:'#F87171',backgroundColor:'transparent',borderWidth:2.5,
+        pointRadius:0,tension:.35,yAxisID:'y2',order:1}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},animation:{duration:600},
+      plugins:{legend:{position:'top',labels:{color:'#8896AB',font:{size:10},boxWidth:10,padding:10}},
+        tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmtMi(c.parsed.y)}`}}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#4B5A6E',font:{size:10},maxTicksLimit:16,maxRotation:0}},
+        y:{position:'left',grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#4B5A6E',font:{size:10},callback:v=>fmtMi(v)}},
+        y2:{position:'right',grid:{display:false},ticks:{color:'#4B5A6E',font:{size:10},callback:v=>fmtMi(v)}}
       }
     }
   });
 }
 
-// ── Projects bar chart ─────────────────────────────────────────────
-function buildProjectsChart(projects) {
-  const ctx = document.getElementById('chart-projects').getContext('2d');
-  if (chartProjects) chartProjects.destroy();
-
-  const labels = projects.map(p => p.nome.length > 20 ? p.nome.slice(0,18)+'…' : p.nome);
-  chartProjects = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [
-        {
-          label: 'Receita',
-          data: projects.map(p => p.receita),
-          backgroundColor: 'rgba(16,185,129,0.75)',
-          borderRadius: 3
-        },
-        {
-          label: 'Custo',
-          data: projects.map(p => p.custo),
-          backgroundColor: 'rgba(239,68,68,0.75)',
-          borderRadius: 3
-        }
-      ]
-    },
-    options: {
-      indexAxis: 'y',
-      responsive: true, maintainAspectRatio: false,
-      animation: { duration: 700 },
-      plugins: {
-        legend: {
-          display: true, position: 'top',
-          labels: { color: '#8896AB', font: { size: 10 }, boxWidth: 10, padding: 10 }
-        },
-        tooltip: {
-          callbacks: {
-            label: ctx => ` ${ctx.dataset.label}: ${fmtK(ctx.parsed.x)}`
-          }
-        }
-      },
-      scales: {
-        x: {
-          grid: { color: 'rgba(255,255,255,0.04)' },
-          ticks: { color: '#4B5A6E', font: { size: 10 }, callback: v => fmtK(v) }
-        },
-        y: {
-          grid: { display: false },
-          ticks: { color: '#9CA3AF', font: { size: 10.5 } }
-        }
+function buildProjects(projects){
+  const ctx=document.getElementById('ch-proj').getContext('2d');
+  if(chP)chP.destroy();
+  const lbl=projects.map(p=>p.nome.length>18?p.nome.slice(0,16)+'...':p.nome);
+  chP=new Chart(ctx,{
+    type:'bar',
+    data:{labels:lbl,datasets:[
+      {label:'Receita',data:projects.map(p=>p.receita),backgroundColor:'rgba(16,185,129,.75)',borderRadius:3},
+      {label:'Custo',data:projects.map(p=>p.custo),backgroundColor:'rgba(239,68,68,.75)',borderRadius:3}
+    ]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:{duration:600},
+      plugins:{legend:{position:'top',labels:{color:'#8896AB',font:{size:10},boxWidth:10,padding:8}},
+        tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmtMi(c.parsed.x)}`}}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#4B5A6E',font:{size:10},callback:v=>fmtMi(v)}},
+        y:{grid:{display:false},ticks:{color:'#9CA3AF',font:{size:10.5}}}
       }
     }
   });
 }
 
-// ── KPI update ────────────────────────────────────────────────────
-function updateKPIs(projects) {
-  const r = projects.reduce((s,p) => s + p.receita, 0);
-  const c = projects.reduce((s,p) => s + p.custo, 0);
-  const e = r - c;
-  const m = r > 0 ? e / r * 100 : 0;
-
-  countUp(document.getElementById('kpi-receita'), r);
-  countUp(document.getElementById('kpi-custo'), c);
-  countUp(document.getElementById('kpi-ebitda'), e);
-  countUpPct(document.getElementById('kpi-margem'), m);
-
-  document.getElementById('kpi-receita-sub').textContent = `${projects.length} obras`;
-  document.getElementById('kpi-custo-sub').textContent   = `${fmtPct((c/r*100)||0)} da receita`;
-  document.getElementById('kpi-ebitda-sub').textContent  = e >= 0 ? 'resultado positivo' : 'resultado negativo';
+// ── KPIs ────────────────────────────────────────────────────────────
+function setKPIs(projs){
+  const r=projs.reduce((s,p)=>s+p.receita,0);
+  const c=projs.reduce((s,p)=>s+p.custo,0);
+  const e=r-c,m=r>0?e/r*100:0;
+  document.getElementById('kv-r').textContent=fmtMi(r);
+  document.getElementById('kv-c').textContent=fmtMi(c);
+  document.getElementById('kv-e').textContent=fmtMi(e);
+  document.getElementById('kv-m').textContent=fmtPct(m);
+  document.getElementById('ks-r').textContent=projs.length+' obras';
+  document.getElementById('ks-c').textContent=fmtPct(c/r*100||0)+' da receita';
+  document.getElementById('ks-e').textContent=e>=0?'resultado positivo':'resultado negativo';
+  document.getElementById('kv-e').style.color=e>=0?'var(--green2)':'var(--red2)';
 }
 
-// ── Table update ──────────────────────────────────────────────────
-function updateTable(projects) {
-  const tbody = document.getElementById('tbody');
-  tbody.innerHTML = '';
-
-  projects.forEach(p => {
-    const isGood = p.ebitda >= 0;
-    const cls    = isGood ? 'badge-green' : 'badge-red';
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td class="nome">${p.nome}</td>
-      <td style="color:var(--text3);font-size:10.5px;">${p.cidade}</td>
-      <td class="num" style="color:var(--green2);">${fmtBRL(p.receita)}</td>
-      <td class="num" style="color:var(--red2);">${fmtBRL(p.custo)}</td>
-      <td class="num" style="color:${isGood?'var(--green2)':'var(--red2)'};">${fmtBRL(p.ebitda)}</td>
-      <td class="num"><span class="badge ${cls}">${fmtPct(p.pct_custo)}</span></td>
-    `;
-    tbody.appendChild(tr);
+// ── TABLE ────────────────────────────────────────────────────────────
+function setTable(projs,monthly){
+  const tb=document.getElementById('tbody'); tb.innerHTML='';
+  projs.forEach(p=>{
+    const ok=p.ebitda>=0,ec=ok?'var(--green2)':'var(--red2)';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="nm">${p.nome}</td>
+      <td style="color:var(--text3);font-size:10px">${p.cidade}</td>
+      <td class="n" style="color:var(--green2)">${BRL.format(p.receita)}</td>
+      <td class="n" style="color:var(--red2)">${BRL.format(p.custo)}</td>
+      <td class="n" style="color:${ec}">${BRL.format(p.ebitda)}</td>
+      <td class="n"><span class="badge ${ok?'bg':'br'}">${fmtPct(p.pct_custo)}</span></td>`;
+    tb.appendChild(tr);
   });
-
-  // Total row
-  const r = projects.reduce((s,p) => s + p.receita, 0);
-  const c = projects.reduce((s,p) => s + p.custo, 0);
-  const e = r - c;
-  const pct = r > 0 ? c / r * 100 : 0;
-  const totGood = e >= 0;
-  const tr = document.createElement('tr');
-  tr.className = 'total-row';
-  tr.innerHTML = `
-    <td class="nome">Total</td>
-    <td></td>
-    <td class="num" style="color:var(--green2);">${fmtBRL(r)}</td>
-    <td class="num" style="color:var(--red2);">${fmtBRL(c)}</td>
-    <td class="num" style="color:${totGood?'var(--green2)':'var(--red2)'};">${fmtBRL(e)}</td>
-    <td class="num"><span class="badge ${totGood?'badge-green':'badge-red'}">${fmtPct(pct)}</span></td>
-  `;
-  tbody.appendChild(tr);
+  const r=projs.reduce((s,p)=>s+p.receita,0),c=projs.reduce((s,p)=>s+p.custo,0),e=r-c;
+  const ok=e>=0,tr=document.createElement('tr');tr.className='tot';
+  tr.innerHTML=`<td class="nm">Total</td><td></td>
+    <td class="n" style="color:var(--green2)">${BRL.format(r)}</td>
+    <td class="n" style="color:var(--red2)">${BRL.format(c)}</td>
+    <td class="n" style="color:${ok?'var(--green2)':'var(--red2)'}">${BRL.format(e)}</td>
+    <td class="n"><span class="badge ${ok?'bg':'br'}">${fmtPct(r>0?c/r*100:0)}</span></td>`;
+  tb.appendChild(tr);
+  if(monthly.length>0)
+    document.getElementById('tbl-period').textContent=ymLbl(monthly[0].date)+' — '+ymLbl(monthly[monthly.length-1].date);
 }
 
-// ── SVG Map (no external deps) ─────────────────────────────────────
-// Brazil bounding box: lat [-33, 5], lon [-73, -34]
-function latLonToSVG(lat, lon, W=200, H=240) {
-  const x = (lon + 73) / 39 * W;
-  const y = (5 - lat) / 38 * H;
-  return [Math.round(x*10)/10, Math.round(y*10)/10];
+// ── SVG MAP ──────────────────────────────────────────────────────────
+function latLon(lat,lon,W=200,H=240){
+  return [(lon+73)/39*W, (5-lat)/38*H];
 }
-
-function initMap(projects) {
-  const g = document.getElementById('svg-cities');
-  const popup = document.getElementById('city-popup');
-  const mapEl = document.querySelector('.map-section');
-  if (!g) return;
-  g.innerHTML = '';
-
-  // Group by city
-  const cityMap = {};
-  projects.forEach(p => {
-    if (!p.coords) return;
-    if (!cityMap[p.cidade]) cityMap[p.cidade] = { projects: [], coords: p.coords };
+function initMap(projects){
+  const g=document.getElementById('svg-cities');
+  const popup=document.getElementById('city-popup');
+  const mapSec=document.querySelector('.map-section');
+  g.innerHTML='';
+  const cityMap={};
+  projects.forEach(p=>{
+    if(!p.coords)return;
+    if(!cityMap[p.cidade])cityMap[p.cidade]={projects:[],coords:p.coords};
     cityMap[p.cidade].projects.push(p);
   });
-
-  Object.entries(cityMap).forEach(([city, info]) => {
-    const totalR = info.projects.reduce((s,p) => s + p.receita, 0);
-    const totalC = info.projects.reduce((s,p) => s + p.custo, 0);
-    const good = totalR >= totalC;
-    const color = good ? '#34D399' : '#F87171';
-    const [cx, cy] = latLonToSVG(info.coords[0], info.coords[1]);
-
-    // Pulse ring
-    const ring = document.createElementNS('http://www.w3.org/2000/svg','circle');
-    ring.setAttribute('cx', cx); ring.setAttribute('cy', cy); ring.setAttribute('r', 9);
-    ring.setAttribute('fill', 'none');
-    ring.setAttribute('stroke', color); ring.setAttribute('stroke-width', '0.8');
-    ring.setAttribute('opacity', '0.3');
+  Object.entries(cityMap).forEach(([city,info])=>{
+    const totR=info.projects.reduce((s,p)=>s+p.receita,0);
+    const totC=info.projects.reduce((s,p)=>s+p.custo,0);
+    const good=totR>=totC,col=good?'#34D399':'#F87171';
+    const[cx,cy]=latLon(info.coords[0],info.coords[1]);
+    const SVG='http://www.w3.org/2000/svg';
+    const ring=document.createElementNS(SVG,'circle');
+    ring.setAttribute('cx',cx);ring.setAttribute('cy',cy);ring.setAttribute('r',9);
+    ring.setAttribute('fill','none');ring.setAttribute('stroke',col);ring.setAttribute('stroke-width','0.8');ring.setAttribute('opacity','0.3');
     g.appendChild(ring);
-
-    // Main dot
-    const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
-    dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.setAttribute('r', 5);
-    dot.setAttribute('fill', color); dot.setAttribute('opacity', '0.9');
-    dot.setAttribute('stroke', '#0d1224'); dot.setAttribute('stroke-width', '1');
-    dot.style.cursor = 'pointer';
-    dot.style.filter = `drop-shadow(0 0 4px ${color})`;
-
-    // City label
-    const lbl = document.createElementNS('http://www.w3.org/2000/svg','text');
-    lbl.setAttribute('x', cx + 7); lbl.setAttribute('y', cy + 3);
-    lbl.setAttribute('fill', '#8896AB'); lbl.setAttribute('font-size', '7.5');
-    lbl.setAttribute('font-family', 'Inter,sans-serif');
-    lbl.textContent = city;
-
-    // Popup on hover
-    dot.addEventListener('mouseenter', (e) => {
-      const rows = info.projects.map(p => {
-        const c = p.ebitda >= 0 ? '#34D399' : '#F87171';
-        return `<div style="margin-bottom:6px">
-          <div style="font-weight:600;color:${c};font-size:11px">${p.nome}</div>
-          <div style="color:#8896AB;font-size:10px">Rec: <span style="color:#E8EDF5">${fmtK(p.receita)}</span></div>
-          <div style="color:#8896AB;font-size:10px">Cus: <span style="color:#E8EDF5">${fmtK(p.custo)}</span></div>
-          <div style="color:#8896AB;font-size:10px">EBITDA: <span style="color:${c}">${fmtK(p.ebitda)}</span></div>
-        </div>`;
-      }).join('<hr style="border:none;border-top:1px solid rgba(255,255,255,0.07);margin:5px 0">');
-      popup.innerHTML = `<div style="font-weight:700;color:#E8EDF5;margin-bottom:8px">${city}</div>${rows}`;
-      popup.style.display = 'block';
-      // Position relative to map section
-      const rect = mapEl.getBoundingClientRect();
-      const dRect = dot.getBoundingClientRect();
-      popup.style.left = (dRect.left - rect.left + 12) + 'px';
-      popup.style.top  = (dRect.top  - rect.top  - 10) + 'px';
+    const dot=document.createElementNS(SVG,'circle');
+    dot.setAttribute('cx',cx);dot.setAttribute('cy',cy);dot.setAttribute('r',5);
+    dot.setAttribute('fill',col);dot.setAttribute('opacity','0.9');
+    dot.setAttribute('stroke','#0d1224');dot.setAttribute('stroke-width','1');
+    dot.style.cursor='pointer';dot.style.filter=`drop-shadow(0 0 4px ${col})`;
+    const lbl=document.createElementNS(SVG,'text');
+    lbl.setAttribute('x',cx+7);lbl.setAttribute('y',cy+3);
+    lbl.setAttribute('fill','#8896AB');lbl.setAttribute('font-size','7.5');
+    lbl.setAttribute('font-family','Segoe UI,sans-serif');
+    lbl.textContent=city;
+    dot.addEventListener('mouseenter',()=>{
+      const rows=info.projects.map(p=>{
+        const c2=p.ebitda>=0?'#34D399':'#F87171';
+        return `<div style="margin-bottom:5px"><div style="font-weight:600;color:${c2};font-size:11px">${p.nome}</div>
+          <div style="color:#8896AB;font-size:10px">Rec: <span style="color:#E8EDF5">${fmtMi(p.receita)}</span></div>
+          <div style="color:#8896AB;font-size:10px">EBITDA: <span style="color:${c2}">${fmtMi(p.ebitda)}</span></div></div>`;
+      }).join('<hr style="border:none;border-top:1px solid rgba(255,255,255,.07);margin:4px 0">');
+      popup.innerHTML=`<div style="font-weight:700;color:#E8EDF5;margin-bottom:7px">${city}</div>${rows}`;
+      popup.style.display='block';
+      const r1=mapSec.getBoundingClientRect(),r2=dot.getBoundingClientRect();
+      popup.style.left=(r2.left-r1.left+12)+'px';
+      popup.style.top=(r2.top-r1.top-10)+'px';
     });
-    dot.addEventListener('mouseleave', () => { popup.style.display = 'none'; });
-
-    g.appendChild(dot);
-    g.appendChild(lbl);
+    dot.addEventListener('mouseleave',()=>popup.style.display='none');
+    g.appendChild(dot);g.appendChild(lbl);
   });
 }
 
-// ── Filters ───────────────────────────────────────────────────────
-function getFiltered() {
-  const cidade = document.getElementById('f-cidade').value;
-  const obra   = document.getElementById('f-obra').value;
-  const from   = document.getElementById('f-date-from').value;
-  const to     = document.getElementById('f-date-to').value;
-
-  let projs = RAW.projects.filter(p => {
-    if (cidade && p.cidade !== cidade) return false;
-    if (obra   && p.nome   !== obra)   return false;
-    return true;
-  });
-
-  let monthly = RAW.monthly.filter(m => {
-    if (from && m.date < from.slice(0,7)) return false;
-    if (to   && m.date > to.slice(0,7))   return false;
-    return true;
-  });
-
-  // Recompute cumulative after date filter
-  let ar = 0, ac = 0;
-  monthly = monthly.map(m => {
-    ar += m.receita; ac += m.custo;
-    return { ...m, acc_receita: ar, acc_custo: ac };
-  });
-
-  return { projs, monthly };
+// ── TICKER ────────────────────────────────────────────────────────────
+function buildTicker(projects){
+  const items=projects.map(p=>{
+    const ok=p.pct_custo<100,cls=ok?'pos':'neg',arr=ok?'&#9650;':'&#9660;';
+    const ev=fmtMi(Math.abs(p.ebitda)),sign=p.ebitda>=0?'':'-';
+    return `<span class="tick-item"><span class="tick-name">${p.nome}</span>
+      <span class="tick-pct ${cls}">${fmtPct(p.pct_custo)}</span>
+      <span class="${cls}">${arr}</span>
+      <span class="tick-pct ${cls}">${sign}${ev}</span></span>
+      <span class="tick-sep">&#183;</span>`;
+  }).join('');
+  document.getElementById('ticker-track').innerHTML=items+items;
 }
 
-function applyFilters() {
-  const { projs, monthly } = getFiltered();
-  updateKPIs(projs);
-  buildMonthlyChart(monthly);
-  buildProjectsChart(projs);
-  updateTable(projs);
+// ── FILTROS ────────────────────────────────────────────────────────────
+function getFiltered(){
+  const cidade=document.getElementById('f-cidade').value;
+  const obra=document.getElementById('f-obra').value;
+  const from=document.getElementById('f-from').value.slice(0,7);
+  const to=document.getElementById('f-to').value.slice(0,7);
+  const projs=DATA.projects.filter(p=>
+    (!cidade||p.cidade===cidade)&&(!obra||p.nome===obra));
+  let monthly=DATA.monthly.filter(m=>(!from||m.date>=from)&&(!to||m.date<=to));
+  let ar=0,ac=0;
+  monthly=monthly.map(m=>{ar+=m.receita;ac+=m.custo;return{...m,acc_receita:ar,acc_custo:ac}});
+  return{projs,monthly};
+}
 
-  // period label
-  if (monthly.length > 0) {
-    const d1 = ymLabel(monthly[0].date);
-    const d2 = ymLabel(monthly[monthly.length-1].date);
-    document.getElementById('table-period').textContent = `${d1} — ${d2}`;
+function applyFilters(){
+  const{projs,monthly}=getFiltered();
+  setKPIs(projs);
+  buildMonthly(monthly);
+  buildProjects(projs);
+  setTable(projs,monthly);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+function populateFilters(){
+  const cidades=[...new Set(DATA.projects.map(p=>p.cidade).filter(Boolean))].sort();
+  const obras=[...new Set(DATA.projects.map(p=>p.nome))].sort();
+  const fc=document.getElementById('f-cidade'),fo=document.getElementById('f-obra');
+  cidades.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;fc.appendChild(o)});
+  obras.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;fo.appendChild(o)});
+  if(DATA.monthly.length>0){
+    document.getElementById('f-from').value=DATA.monthly[0].date+'-01';
+    document.getElementById('f-to').value=DATA.monthly[DATA.monthly.length-1].date+'-28';
   }
+  fc.addEventListener('change',applyFilters);
+  fo.addEventListener('change',applyFilters);
+  document.getElementById('f-from').addEventListener('change',applyFilters);
+  document.getElementById('f-to').addEventListener('change',applyFilters);
 }
 
-function populateFilters(data) {
-  const cidades = [...new Set(data.projects.map(p => p.cidade).filter(Boolean))].sort();
-  const obras   = [...new Set(data.projects.map(p => p.nome))].sort();
-  const fcidade = document.getElementById('f-cidade');
-  const fobra   = document.getElementById('f-obra');
-
-  cidades.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; fcidade.appendChild(o); });
-  obras.forEach(n   => { const o = document.createElement('option'); o.value = n; o.textContent = n; fobra.appendChild(o); });
-
-  // Date range defaults
-  if (data.monthly.length > 0) {
-    const first = data.monthly[0].date;
-    const last  = data.monthly[data.monthly.length-1].date;
-    document.getElementById('f-date-from').value = first + '-01';
-    document.getElementById('f-date-to').value   = last  + '-28';
-  }
-
-  fcidade.addEventListener('change', applyFilters);
-  fobra.addEventListener('change',   applyFilters);
-  document.getElementById('f-date-from').addEventListener('change', applyFilters);
-  document.getElementById('f-date-to').addEventListener('change',   applyFilters);
-}
-
-// ── Init ──────────────────────────────────────────────────────────
-async function init() {
-  try {
-    const resp = await fetch('data.json');
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    RAW = await resp.json();
-  } catch (e) {
-    document.getElementById('loading').style.display = 'none';
-    document.getElementById('error-msg').style.display = 'flex';
-    return;
-  }
-
-  // Last update badge
-  const upd = new Date(RAW.updated_at);
-  document.getElementById('last-update').textContent =
-    'Atualizado ' + upd.toLocaleDateString('pt-BR') + ' ' + upd.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
-
-  buildTicker(RAW.projects);
-  populateFilters(RAW);
-  applyFilters();
-  initMap(RAW.projects);
-
-  // Fade out loading
-  const loadEl = document.getElementById('loading');
-  loadEl.style.opacity = '0';
-  setTimeout(() => loadEl.style.display = 'none', 400);
-}
-
-document.addEventListener('DOMContentLoaded', init);
+document.getElementById('upd-lbl').textContent='Atualizado '+DATA.updated_at;
+buildTicker(DATA.projects);
+populateFilters();
+applyFilters();
+initMap(DATA.projects);
 </script>
 </body>
 </html>
