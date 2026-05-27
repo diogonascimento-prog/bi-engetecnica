@@ -21,7 +21,7 @@
 }
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text1);font-family:var(--font);font-size:13px;display:flex;flex-direction:column}
 ::-webkit-scrollbar{width:4px;height:4px}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
 
 /* TICKER */
 #ticker-wrap{height:42px;background:linear-gradient(90deg,#060918,#0d1329 40%,#0d1329 60%,#060918);border-bottom:1px solid var(--border);overflow:hidden;display:flex;align-items:center;position:relative;flex-shrink:0}
@@ -41,7 +41,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text1);fo
 
 /* LAYOUT */
 #app{display:flex;flex:1;min-height:0;overflow:hidden}
-aside{width:215px;min-width:215px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+aside{width:220px;min-width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
 main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px;gap:10px}
 
 /* LOGO */
@@ -65,11 +65,28 @@ main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px;gap:
 .date-pair input[type=date]{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text1);padding:4px 5px;border-radius:6px;font-size:10px;min-width:0;color-scheme:dark;transition:border-color .2s}
 .date-pair input[type=date]:focus{outline:none;border-color:var(--blue)}
 
-/* MAP SVG */
-.map-section{flex:1;min-height:120px;padding:8px 10px;border-top:1px solid var(--border)}
-.map-section h4{font-size:8.5px;font-weight:700;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase;margin-bottom:5px}
-#svg-map{width:100%;height:calc(100% - 20px)}
-.city-popup{position:absolute;background:rgba(10,14,26,.97);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:11px;pointer-events:none;display:none;z-index:10;min-width:155px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+/* DELAY */
+.delay-row{display:flex;align-items:center;gap:5px;margin-bottom:3px}
+.delay-btn{width:24px;height:24px;border:1px solid var(--border);background:var(--card);color:var(--text1);border-radius:6px;cursor:pointer;font-size:16px;font-weight:300;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:border-color .2s,background .2s;line-height:1;padding:0}
+.delay-btn:hover{border-color:var(--blue);background:rgba(67,97,238,.15)}
+.delay-val-box{flex:1;text-align:center;font-family:var(--mono);font-size:15px;font-weight:700;color:var(--blue2);background:var(--card);border:1px solid var(--border);border-radius:6px;padding:2px 0;user-select:none}
+.delay-val-box.active{border-color:var(--blue);color:var(--amber)}
+.delay-note{font-size:8px;color:var(--text3);margin-top:2px;font-style:italic;line-height:1.4}
+
+/* OBRAS STATUS PANEL */
+.obras-section{flex:1;min-height:0;overflow-y:auto;padding:8px 10px 10px;border-top:1px solid var(--border)}
+.obras-section h4{font-size:8.5px;font-weight:700;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase;margin-bottom:8px;position:sticky;top:0;background:var(--bg2);padding:4px 0;z-index:1}
+.obra-item{margin-bottom:6px;padding:8px 9px;background:rgba(255,255,255,.018);border:1px solid var(--border);border-left:2px solid transparent;border-radius:7px;transition:background .15s,border-color .15s}
+.obra-item:hover{background:rgba(255,255,255,.04)}
+.obra-item.ok{border-left-color:var(--green)}
+.obra-item.nok{border-left-color:var(--red)}
+.obra-nome{font-size:10px;font-weight:600;color:var(--text1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obra-cidade{font-size:8px;color:var(--text3);margin-bottom:5px;letter-spacing:.3px}
+.obra-bar-track{height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-bottom:4px}
+.obra-bar-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.obra-meta{display:flex;justify-content:space-between;align-items:center}
+.obra-pct{font-size:9px;font-family:var(--mono);font-weight:700}
+.obra-ebitda{font-size:9px;font-family:var(--mono)}
 
 /* KPI */
 .kpi-row{display:flex;gap:9px;flex-shrink:0}
@@ -83,6 +100,7 @@ main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px;gap:
 .kpi-label{font-size:9.5px;font-weight:600;letter-spacing:.8px;color:var(--text2);text-transform:uppercase;margin-bottom:6px}
 .kpi-value{font-size:20px;font-weight:700;color:var(--text1);font-family:var(--mono);line-height:1}
 .kpi-sub{font-size:9px;color:var(--text3);margin-top:4px}
+.delay-badge{display:inline-block;background:rgba(245,158,11,.15);color:var(--amber);font-size:8px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:5px;vertical-align:middle;font-family:var(--mono)}
 
 /* CHARTS */
 .charts-row{display:flex;gap:9px;flex:1;min-height:0}
@@ -139,32 +157,30 @@ td.n{text-align:right;font-family:var(--mono);font-size:10.5px}
           <input type="date" id="f-to">
         </div>
       </div>
+      <div class="fg">
+        <label>Delay Faturamento (meses)</label>
+        <div class="delay-row">
+          <button class="delay-btn" id="btn-delay-minus">&#8722;</button>
+          <div class="delay-val-box" id="delay-val">0</div>
+          <button class="delay-btn" id="btn-delay-plus">&#43;</button>
+        </div>
+        <div class="delay-note" id="delay-note">Sem delay — faturamento no mes da obra</div>
+      </div>
     </div>
 
-    <div class="map-section">
-      <h4>Localizacao das Obras</h4>
-      <svg id="svg-map" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
-        <path d="M96,4 L104,6 L112,5 L118,9 L122,14 L126,12 L132,15 L136,22 L138,30
-                 L143,35 L148,38 L152,44 L156,52 L158,62 L160,72 L162,80 L165,88
-                 L168,95 L170,102 L170,110 L168,118 L165,125 L162,132 L158,138
-                 L155,145 L152,152 L148,160 L145,168 L142,175 L140,182 L138,188
-                 L135,193 L132,197 L128,200 L124,202 L120,204 L115,205 L110,204
-                 L105,202 L100,199 L96,196 L92,193 L88,190 L84,186 L80,182 L76,178
-                 L72,174 L68,170 L64,166 L60,162 L57,158 L54,153 L52,148 L50,143
-                 L48,137 L46,130 L44,123 L42,116 L40,109 L38,102 L36,95 L34,88
-                 L32,82 L30,76 L29,70 L30,64 L32,58 L36,53 L40,49 L44,46 L48,44
-                 L52,42 L56,40 L60,38 L64,36 L68,35 L72,34 L76,33 L80,30 L84,27
-                 L88,23 L92,18 L94,12 Z"
-              fill="rgba(30,42,64,0.6)" stroke="rgba(67,97,238,0.3)" stroke-width="0.8"/>
-        <g id="svg-cities"></g>
-      </svg>
-      <div class="city-popup" id="city-popup"></div>
+    <div class="obras-section">
+      <h4>Status das Obras</h4>
+      <div id="obras-list"></div>
     </div>
   </aside>
 
   <main>
     <div class="kpi-row">
-      <div class="kpi-card kc-r"><div class="kpi-label">Faturamento Total</div><div class="kpi-value" id="kv-r">--</div><div class="kpi-sub" id="ks-r"></div></div>
+      <div class="kpi-card kc-r">
+        <div class="kpi-label">Faturamento<span class="delay-badge" id="badge-delay" style="display:none"></span></div>
+        <div class="kpi-value" id="kv-r">--</div>
+        <div class="kpi-sub" id="ks-r"></div>
+      </div>
       <div class="kpi-card kc-c"><div class="kpi-label">Custo Total</div><div class="kpi-value" id="kv-c">--</div><div class="kpi-sub" id="ks-c"></div></div>
       <div class="kpi-card kc-e"><div class="kpi-label">EBITDA</div><div class="kpi-value" id="kv-e">--</div><div class="kpi-sub" id="ks-e"></div></div>
       <div class="kpi-card kc-m"><div class="kpi-label">Margem</div><div class="kpi-value" id="kv-m">--</div><div class="kpi-sub">sobre receita</div></div>
@@ -172,7 +188,10 @@ td.n{text-align:right;font-family:var(--mono);font-size:10.5px}
 
     <div class="charts-row">
       <div class="chart-card cc-lg">
-        <div class="chart-header"><div class="chart-title">Receita · Custo · Acumulado</div><div class="chart-sub">Evolucao mensal e acumulado por periodo</div></div>
+        <div class="chart-header">
+          <div class="chart-title">Receita · Custo · Acumulado</div>
+          <div class="chart-sub" id="chart-monthly-sub">Evolucao mensal e acumulado por periodo</div>
+        </div>
         <div class="chart-body"><canvas id="ch-monthly"></canvas></div>
       </div>
       <div class="chart-card cc-sm">
@@ -188,7 +207,7 @@ td.n{text-align:right;font-family:var(--mono);font-size:10.5px}
       </div>
       <div class="tscroll">
         <table><thead><tr>
-          <th>Nome da tarefa</th><th>Cidade</th>
+          <th>Nome da obra</th><th>Cidade</th>
           <th class="r">Receita</th><th class="r">Custo</th>
           <th class="r">EBITDA</th><th class="r">% Custo/Rec</th>
         </tr></thead><tbody id="tbody"></tbody></table>
@@ -199,21 +218,50 @@ td.n{text-align:right;font-family:var(--mono);font-size:10.5px}
 
 <script>
 // ── DADOS EMBUTIDOS ────────────────────────────────────────────────
-const DATA = {"updated_at":"27/05/2026 09:44","kpis":{"receita":223663111.39,"custo":147919525.17,"ebitda":75743586.22,"margem":33.87},"monthly":[{"date":"2022-03","receita":355238.1,"custo":0.0,"acc_receita":355238.1,"acc_custo":0.0},{"date":"2022-04","receita":895238.1,"custo":0.0,"acc_receita":1250476.19,"acc_custo":0.0},{"date":"2022-05","receita":930238.1,"custo":0.0,"acc_receita":2180714.29,"acc_custo":0.0},{"date":"2022-06","receita":358938.1,"custo":39391.5,"acc_receita":2539652.38,"acc_custo":39391.5},{"date":"2022-07","receita":299538.1,"custo":41042.65,"acc_receita":2839190.48,"acc_custo":80434.15},{"date":"2022-08","receita":257938.1,"custo":151666.46,"acc_receita":3097128.57,"acc_custo":232100.61},{"date":"2022-09","receita":175238.1,"custo":40709.37,"acc_receita":3272366.67,"acc_custo":272809.98},{"date":"2022-10","receita":176288.1,"custo":358.25,"acc_receita":3448654.76,"acc_custo":273168.23},{"date":"2022-11","receita":183038.1,"custo":2088.13,"acc_receita":3631692.86,"acc_custo":275256.36},{"date":"2022-12","receita":246538.1,"custo":3311.61,"acc_receita":3878230.95,"acc_custo":278567.97},{"date":"2023-01","receita":145238.1,"custo":227927.7,"acc_receita":4023469.05,"acc_custo":506495.67},{"date":"2023-02","receita":329038.1,"custo":12817.56,"acc_receita":4352507.14,"acc_custo":519313.23},{"date":"2023-03","receita":531638.1,"custo":44784.5,"acc_receita":4884145.24,"acc_custo":564097.73},{"date":"2023-04","receita":242348.1,"custo":28325.22,"acc_receita":5126493.33,"acc_custo":592422.95},{"date":"2023-05","receita":248738.1,"custo":87315.14,"acc_receita":5375231.43,"acc_custo":679738.09},{"date":"2023-06","receita":202438.1,"custo":85603.0,"acc_receita":5577669.52,"acc_custo":765341.09},{"date":"2023-07","receita":241428.1,"custo":92988.93,"acc_receita":5819097.62,"acc_custo":858330.02},{"date":"2023-08","receita":231558.1,"custo":57328.49,"acc_receita":6050655.71,"acc_custo":915658.51},{"date":"2023-09","receita":293373.1,"custo":24873.33,"acc_receita":6344028.81,"acc_custo":940531.84},{"date":"2023-10","receita":175973.1,"custo":39352.58,"acc_receita":6520001.9,"acc_custo":979884.42},{"date":"2023-11","receita":277598.1,"custo":50368.37,"acc_receita":6797600.0,"acc_custo":1030252.79},{"date":"2023-12","receita":145238.1,"custo":96896.72,"acc_receita":6942838.1,"acc_custo":1127149.51},{"date":"2024-01","receita":445238.1,"custo":84814.95,"acc_receita":7388076.19,"acc_custo":1211964.46},{"date":"2024-02","receita":2817386.83,"custo":61596.31,"acc_receita":10205463.02,"acc_custo":1273560.77},{"date":"2024-03","receita":1498888.1,"custo":140980.94,"acc_receita":11704351.12,"acc_custo":1414541.71},{"date":"2024-04","receita":800836.86,"custo":569890.86,"acc_receita":12505187.98,"acc_custo":1984432.57},{"date":"2024-05","receita":969313.1,"custo":779971.22,"acc_receita":13474501.08,"acc_custo":2764403.79},{"date":"2024-06","receita":3091252.68,"custo":870372.3,"acc_receita":16565753.76,"acc_custo":3634776.09},{"date":"2024-07","receita":1790150.18,"custo":1569029.46,"acc_receita":18355903.94,"acc_custo":5203805.55},{"date":"2024-08","receita":2324831.91,"custo":2698775.46,"acc_receita":20680735.84,"acc_custo":7902581.01},{"date":"2024-09","receita":4172177.06,"custo":2634913.83,"acc_receita":24852912.91,"acc_custo":10537494.84},{"date":"2024-10","receita":3729977.11,"custo":2656567.4,"acc_receita":28582890.01,"acc_custo":13194062.24},{"date":"2024-11","receita":6721160.21,"custo":2520561.81,"acc_receita":35304050.23,"acc_custo":15714624.05},{"date":"2024-12","receita":3006303.79,"custo":4241247.47,"acc_receita":38310354.01,"acc_custo":19955871.52},{"date":"2025-01","receita":4763547.37,"custo":4434928.14,"acc_receita":43073901.38,"acc_custo":24390799.66},{"date":"2025-02","receita":9702977.2,"custo":3908651.7,"acc_receita":52776878.58,"acc_custo":28299451.36},{"date":"2025-03","receita":9908605.36,"custo":6613986.81,"acc_receita":62685483.94,"acc_custo":34913438.17},{"date":"2025-04","receita":8474141.51,"custo":6566993.37,"acc_receita":71159625.45,"acc_custo":41480431.54},{"date":"2025-05","receita":9493178.42,"custo":5470132.97,"acc_receita":80652803.87,"acc_custo":46950564.51},{"date":"2025-06","receita":8210974.09,"custo":6944278.62,"acc_receita":88863777.95,"acc_custo":53894843.13},{"date":"2025-07","receita":11352881.34,"custo":7369497.58,"acc_receita":100216659.3,"acc_custo":61264340.71},{"date":"2025-08","receita":8724727.63,"custo":7878804.98,"acc_receita":108941386.93,"acc_custo":69143145.69},{"date":"2025-09","receita":8726665.91,"custo":12328715.33,"acc_receita":117668052.84,"acc_custo":81471861.02},{"date":"2025-10","receita":9013398.97,"custo":7833293.48,"acc_receita":126681451.81,"acc_custo":89305154.5},{"date":"2025-11","receita":10174754.79,"custo":8705448.43,"acc_receita":136856206.6,"acc_custo":98010602.93},{"date":"2025-12","receita":9167505.74,"custo":11594046.21,"acc_receita":146023712.34,"acc_custo":109604649.14},{"date":"2026-01","receita":5448088.22,"custo":7205638.7,"acc_receita":151471800.56,"acc_custo":116810287.84},{"date":"2026-02","receita":7758940.44,"custo":6463909.51,"acc_receita":159230741.0,"acc_custo":123274197.35},{"date":"2026-03","receita":9474785.57,"custo":8116580.14,"acc_receita":168705526.58,"acc_custo":131390777.49},{"date":"2026-04","receita":11524247.8,"custo":8874551.99,"acc_receita":180229774.37,"acc_custo":140265329.48},{"date":"2026-05","receita":11502573.91,"custo":7654195.69,"acc_receita":191732348.28,"acc_custo":147919525.17},{"date":"2026-06","receita":9051031.91,"custo":0.0,"acc_receita":200783380.19,"acc_custo":147919525.17},{"date":"2026-07","receita":5454087.09,"custo":0.0,"acc_receita":206237467.28,"acc_custo":147919525.17},{"date":"2026-08","receita":4064233.55,"custo":0.0,"acc_receita":210301700.84,"acc_custo":147919525.17},{"date":"2026-09","receita":4073120.34,"custo":0.0,"acc_receita":214374821.18,"acc_custo":147919525.17},{"date":"2026-10","receita":2139578.84,"custo":0.0,"acc_receita":216514400.02,"acc_custo":147919525.17},{"date":"2026-11","receita":810293.14,"custo":0.0,"acc_receita":217324693.15,"acc_custo":147919525.17},{"date":"2026-12","receita":1274936.89,"custo":0.0,"acc_receita":218599630.04,"acc_custo":147919525.17},{"date":"2027-01","receita":2883783.35,"custo":0.0,"acc_receita":221483413.39,"acc_custo":147919525.17},{"date":"2027-02","receita":2179698.0,"custo":0.0,"acc_receita":223663111.39,"acc_custo":147919525.17}],"projects":[{"nome":"SE POT - ENGIE","cidade":"Pocoes","coords":[-14.527,-40.366],"receita":50506841.49,"custo":35650642.12,"ebitda":14856199.37,"pct_custo":70.59},{"nome":"SE MND - ENGIE","cidade":"Medeiros Neto","coords":[-17.373,-40.218],"receita":48442820.66,"custo":6777697.02,"ebitda":41665123.64,"pct_custo":13.99},{"nome":"SE PGR-ANANAI","cidade":"Ponta Grossa","coords":[-25.095,-50.162],"receita":32832028.92,"custo":34817750.1,"ebitda":-1985721.18,"pct_custo":106.05},{"nome":"SE ASSIS(REA)","cidade":"Assis","coords":[-22.663,-50.411],"receita":28520833.89,"custo":7672992.57,"ebitda":20847841.32,"pct_custo":26.9},{"nome":"SE CWB LESTE-ANANAI","cidade":"Curitiba","coords":[-25.43,-49.271],"receita":20379120.98,"custo":19403333.74,"ebitda":975787.24,"pct_custo":95.21},{"nome":"SE ASSIS-ANANAI","cidade":"Assis","coords":[-22.663,-50.411],"receita":19879423.32,"custo":27016248.45,"ebitda":-7136825.13,"pct_custo":135.9},{"nome":"SE PGR-ENGIE","cidade":"Ponta Grossa","coords":[-25.095,-50.162],"receita":14475665.72,"custo":4642499.25,"ebitda":9833166.47,"pct_custo":32.07},{"nome":"SE BATEIAS-ANANAI","cidade":"Bateias","coords":[-25.093,-49.651],"receita":8626376.41,"custo":11938361.92,"ebitda":-3311985.51,"pct_custo":138.39}]};
+const DATA = {"updated_at":"27/05/2026 14:29","kpis":{"receita":223663111.39,"custo":147919525.17,"ebitda":75743586.22,"margem":33.87},"monthly":[{"date":"2022-03","receita":355238.1,"custo":0.0,"acc_receita":355238.1,"acc_custo":0.0},{"date":"2022-04","receita":895238.1,"custo":0.0,"acc_receita":1250476.19,"acc_custo":0.0},{"date":"2022-05","receita":930238.1,"custo":0.0,"acc_receita":2180714.29,"acc_custo":0.0},{"date":"2022-06","receita":358938.1,"custo":39391.5,"acc_receita":2539652.38,"acc_custo":39391.5},{"date":"2022-07","receita":299538.1,"custo":41042.65,"acc_receita":2839190.48,"acc_custo":80434.15},{"date":"2022-08","receita":257938.1,"custo":151666.46,"acc_receita":3097128.57,"acc_custo":232100.61},{"date":"2022-09","receita":175238.1,"custo":40709.37,"acc_receita":3272366.67,"acc_custo":272809.98},{"date":"2022-10","receita":176288.1,"custo":358.25,"acc_receita":3448654.76,"acc_custo":273168.23},{"date":"2022-11","receita":183038.1,"custo":2088.13,"acc_receita":3631692.86,"acc_custo":275256.36},{"date":"2022-12","receita":246538.1,"custo":3311.61,"acc_receita":3878230.95,"acc_custo":278567.97},{"date":"2023-01","receita":145238.1,"custo":227927.7,"acc_receita":4023469.05,"acc_custo":506495.67},{"date":"2023-02","receita":329038.1,"custo":12817.56,"acc_receita":4352507.14,"acc_custo":519313.23},{"date":"2023-03","receita":531638.1,"custo":44784.5,"acc_receita":4884145.24,"acc_custo":564097.73},{"date":"2023-04","receita":242348.1,"custo":28325.22,"acc_receita":5126493.33,"acc_custo":592422.95},{"date":"2023-05","receita":248738.1,"custo":87315.14,"acc_receita":5375231.43,"acc_custo":679738.09},{"date":"2023-06","receita":202438.1,"custo":85603.0,"acc_receita":5577669.52,"acc_custo":765341.09},{"date":"2023-07","receita":241428.1,"custo":92988.93,"acc_receita":5819097.62,"acc_custo":858330.02},{"date":"2023-08","receita":231558.1,"custo":57328.49,"acc_receita":6050655.71,"acc_custo":915658.51},{"date":"2023-09","receita":293373.1,"custo":24873.33,"acc_receita":6344028.81,"acc_custo":940531.84},{"date":"2023-10","receita":175973.1,"custo":39352.58,"acc_receita":6520001.9,"acc_custo":979884.42},{"date":"2023-11","receita":277598.1,"custo":50368.37,"acc_receita":6797600.0,"acc_custo":1030252.79},{"date":"2023-12","receita":145238.1,"custo":96896.72,"acc_receita":6942838.1,"acc_custo":1127149.51},{"date":"2024-01","receita":445238.1,"custo":84814.95,"acc_receita":7388076.19,"acc_custo":1211964.46},{"date":"2024-02","receita":2817386.83,"custo":61596.31,"acc_receita":10205463.02,"acc_custo":1273560.77},{"date":"2024-03","receita":1498888.1,"custo":140980.94,"acc_receita":11704351.12,"acc_custo":1414541.71},{"date":"2024-04","receita":800836.86,"custo":569890.86,"acc_receita":12505187.98,"acc_custo":1984432.57},{"date":"2024-05","receita":969313.1,"custo":779971.22,"acc_receita":13474501.08,"acc_custo":2764403.79},{"date":"2024-06","receita":3091252.68,"custo":870372.3,"acc_receita":16565753.76,"acc_custo":3634776.09},{"date":"2024-07","receita":1790150.18,"custo":1569029.46,"acc_receita":18355903.94,"acc_custo":5203805.55},{"date":"2024-08","receita":2324831.91,"custo":2698775.46,"acc_receita":20680735.84,"acc_custo":7902581.01},{"date":"2024-09","receita":4172177.06,"custo":2634913.83,"acc_receita":24852912.91,"acc_custo":10537494.84},{"date":"2024-10","receita":3729977.11,"custo":2656567.4,"acc_receita":28582890.01,"acc_custo":13194062.24},{"date":"2024-11","receita":6721160.21,"custo":2520561.81,"acc_receita":35304050.23,"acc_custo":15714624.05},{"date":"2024-12","receita":3006303.79,"custo":4241247.47,"acc_receita":38310354.01,"acc_custo":19955871.52},{"date":"2025-01","receita":4763547.37,"custo":4434928.14,"acc_receita":43073901.38,"acc_custo":24390799.66},{"date":"2025-02","receita":9702977.2,"custo":3908651.7,"acc_receita":52776878.58,"acc_custo":28299451.36},{"date":"2025-03","receita":9908605.36,"custo":6613986.81,"acc_receita":62685483.94,"acc_custo":34913438.17},{"date":"2025-04","receita":8474141.51,"custo":6566993.37,"acc_receita":71159625.45,"acc_custo":41480431.54},{"date":"2025-05","receita":9493178.42,"custo":5470132.97,"acc_receita":80652803.87,"acc_custo":46950564.51},{"date":"2025-06","receita":8210974.09,"custo":6944278.62,"acc_receita":88863777.95,"acc_custo":53894843.13},{"date":"2025-07","receita":11352881.34,"custo":7369497.58,"acc_receita":100216659.3,"acc_custo":61264340.71},{"date":"2025-08","receita":8724727.63,"custo":7878804.98,"acc_receita":108941386.93,"acc_custo":69143145.69},{"date":"2025-09","receita":8726665.91,"custo":12328715.33,"acc_receita":117668052.84,"acc_custo":81471861.02},{"date":"2025-10","receita":9013398.97,"custo":7833293.48,"acc_receita":126681451.81,"acc_custo":89305154.5},{"date":"2025-11","receita":10174754.79,"custo":8705448.43,"acc_receita":136856206.6,"acc_custo":98010602.93},{"date":"2025-12","receita":9167505.74,"custo":11594046.21,"acc_receita":146023712.34,"acc_custo":109604649.14},{"date":"2026-01","receita":5448088.22,"custo":7205638.7,"acc_receita":151471800.56,"acc_custo":116810287.84},{"date":"2026-02","receita":7758940.44,"custo":6463909.51,"acc_receita":159230741.0,"acc_custo":123274197.35},{"date":"2026-03","receita":9474785.57,"custo":8116580.14,"acc_receita":168705526.58,"acc_custo":131390777.49},{"date":"2026-04","receita":11524247.8,"custo":8874551.99,"acc_receita":180229774.37,"acc_custo":140265329.48},{"date":"2026-05","receita":11502573.91,"custo":7654195.69,"acc_receita":191732348.28,"acc_custo":147919525.17},{"date":"2026-06","receita":9051031.91,"custo":0.0,"acc_receita":200783380.19,"acc_custo":147919525.17},{"date":"2026-07","receita":5454087.09,"custo":0.0,"acc_receita":206237467.28,"acc_custo":147919525.17},{"date":"2026-08","receita":4064233.55,"custo":0.0,"acc_receita":210301700.84,"acc_custo":147919525.17},{"date":"2026-09","receita":4073120.34,"custo":0.0,"acc_receita":214374821.18,"acc_custo":147919525.17},{"date":"2026-10","receita":2139578.84,"custo":0.0,"acc_receita":216514400.02,"acc_custo":147919525.17},{"date":"2026-11","receita":810293.14,"custo":0.0,"acc_receita":217324693.15,"acc_custo":147919525.17},{"date":"2026-12","receita":1274936.89,"custo":0.0,"acc_receita":218599630.04,"acc_custo":147919525.17},{"date":"2027-01","receita":2883783.35,"custo":0.0,"acc_receita":221483413.39,"acc_custo":147919525.17},{"date":"2027-02","receita":2179698.0,"custo":0.0,"acc_receita":223663111.39,"acc_custo":147919525.17}],"projects":[{"nome":"SE POT - ENGIE","cidade":"Pocoes","coords":[-14.527,-40.366],"receita":50506841.49,"custo":35650642.12,"ebitda":14856199.37,"pct_custo":70.59},{"nome":"SE MND - ENGIE","cidade":"Medeiros Neto","coords":[-17.373,-40.218],"receita":48442820.66,"custo":6777697.02,"ebitda":41665123.64,"pct_custo":13.99},{"nome":"SE PGR-ANANAI","cidade":"Ponta Grossa","coords":[-25.095,-50.162],"receita":32832028.92,"custo":34817750.1,"ebitda":-1985721.18,"pct_custo":106.05},{"nome":"SE ASSIS(REA)","cidade":"Assis","coords":[-22.663,-50.411],"receita":28520833.89,"custo":7672992.57,"ebitda":20847841.32,"pct_custo":26.9},{"nome":"SE CWB LESTE-ANANAI","cidade":"Curitiba","coords":[-25.43,-49.271],"receita":20379120.98,"custo":19403333.74,"ebitda":975787.24,"pct_custo":95.21},{"nome":"SE ASSIS-ANANAI","cidade":"Assis","coords":[-22.663,-50.411],"receita":19879423.32,"custo":27016248.45,"ebitda":-7136825.13,"pct_custo":135.9},{"nome":"SE PGR-ENGIE","cidade":"Ponta Grossa","coords":[-25.095,-50.162],"receita":14475665.72,"custo":4642499.25,"ebitda":9833166.47,"pct_custo":32.07},{"nome":"SE BATEIAS-ANANAI","cidade":"Bateias","coords":[-25.093,-49.651],"receita":8626376.41,"custo":11938361.92,"ebitda":-3311985.51,"pct_custo":138.39}]};
 
-// ── formatadores ───────────────────────────────────────────────────
+// ── ESTADO ────────────────────────────────────────────────────────
+let delayMeses = 0;
+
+// ── FORMATADORES ──────────────────────────────────────────────────
 const BRL = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2});
 function fmtMi(v){
   const a=Math.abs(v);
-  if(a>=1e9) return 'R$ '+(v/1e9).toLocaleString('pt-BR',{maximumFractionDigits:2})+' Bi';
-  if(a>=1e6) return 'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' Mi';
+  if(a>=1e9) return (v<0?'-':'')+'R$ '+(Math.abs(v)/1e9).toLocaleString('pt-BR',{maximumFractionDigits:2})+' Bi';
+  if(a>=1e6) return (v<0?'-':'')+'R$ '+(Math.abs(v)/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' Mi';
   return BRL.format(v);
 }
 function fmtPct(v){return v.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%'}
 const MO=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-function ymLbl(ym){const[y,m]=ym.split('-');return MO[+m-1]+' '+y.slice(2)}
+function ymLbl(ym){const[y,m]=ym.split('-');return MO[+m-1]+'/'+y.slice(2)}
 
-// ── charts ─────────────────────────────────────────────────────────
+// ── DELAY ─────────────────────────────────────────────────────────
+function setDelay(n){
+  delayMeses = Math.max(0, Math.min(12, n));
+  const dv = document.getElementById('delay-val');
+  dv.textContent = delayMeses;
+  dv.className = 'delay-val-box' + (delayMeses > 0 ? ' active' : '');
+  const note = document.getElementById('delay-note');
+  note.textContent = delayMeses === 0
+    ? 'Sem delay — faturamento no mes da obra'
+    : `Faturamento recebido ${delayMeses} mes${delayMeses>1?'es':''} apos a medicao`;
+  const badge = document.getElementById('badge-delay');
+  if(delayMeses > 0){
+    badge.textContent = '+'+delayMeses+'m';
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+  const sub = document.getElementById('chart-monthly-sub');
+  sub.textContent = delayMeses > 0
+    ? `Receita com delay de ${delayMeses} mes${delayMeses>1?'es':''} · Custo sem alteracao`
+    : 'Evolucao mensal e acumulado por periodo';
+  applyFilters();
+}
+document.getElementById('btn-delay-minus').addEventListener('click', ()=>setDelay(delayMeses-1));
+document.getElementById('btn-delay-plus').addEventListener('click',  ()=>setDelay(delayMeses+1));
+
+// ── CHARTS ────────────────────────────────────────────────────────
 Chart.defaults.color='#8896AB';
 Chart.defaults.plugins.tooltip.backgroundColor='rgba(10,14,26,.95)';
 Chart.defaults.plugins.tooltip.borderColor='rgba(67,97,238,.3)';
@@ -228,21 +276,21 @@ function buildMonthly(monthly){
   const lbl=monthly.map(m=>ymLbl(m.date));
   chM=new Chart(ctx,{
     data:{labels:lbl,datasets:[
-      {type:'bar',label:'Receita',data:monthly.map(m=>m.receita),
+      {type:'bar',label:'Faturamento',data:monthly.map(m=>m.receita),
         backgroundColor:'rgba(16,185,129,.70)',borderColor:'rgba(16,185,129,.9)',
         borderWidth:1,borderRadius:3,yAxisID:'y',order:2},
       {type:'bar',label:'Custo',data:monthly.map(m=>m.custo),
         backgroundColor:'rgba(239,68,68,.70)',borderColor:'rgba(239,68,68,.9)',
         borderWidth:1,borderRadius:3,yAxisID:'y',order:3},
-      {type:'line',label:'Acumulado Receita',data:monthly.map(m=>m.acc_receita),
+      {type:'line',label:'Acum. Faturamento',data:monthly.map(m=>m.acc_receita),
         borderColor:'#34D399',backgroundColor:'transparent',borderWidth:2.5,
         pointRadius:0,tension:.35,yAxisID:'y2',order:0},
-      {type:'line',label:'Acumulado Custo',data:monthly.map(m=>m.acc_custo),
+      {type:'line',label:'Acum. Custo',data:monthly.map(m=>m.acc_custo),
         borderColor:'#F87171',backgroundColor:'transparent',borderWidth:2.5,
         pointRadius:0,tension:.35,yAxisID:'y2',order:1}
     ]},
     options:{responsive:true,maintainAspectRatio:false,
-      interaction:{mode:'index',intersect:false},animation:{duration:600},
+      interaction:{mode:'index',intersect:false},animation:{duration:400},
       plugins:{legend:{position:'top',labels:{color:'#8896AB',font:{size:10},boxWidth:10,padding:10}},
         tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmtMi(c.parsed.y)}`}}},
       scales:{
@@ -264,7 +312,7 @@ function buildProjects(projects){
       {label:'Receita',data:projects.map(p=>p.receita),backgroundColor:'rgba(16,185,129,.75)',borderRadius:3},
       {label:'Custo',data:projects.map(p=>p.custo),backgroundColor:'rgba(239,68,68,.75)',borderRadius:3}
     ]},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:{duration:600},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:{duration:400},
       plugins:{legend:{position:'top',labels:{color:'#8896AB',font:{size:10},boxWidth:10,padding:8}},
         tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmtMi(c.parsed.x)}`}}},
       scales:{
@@ -275,26 +323,26 @@ function buildProjects(projects){
   });
 }
 
-// ── KPIs ────────────────────────────────────────────────────────────
-function setKPIs(projs){
-  const r=projs.reduce((s,p)=>s+p.receita,0);
-  const c=projs.reduce((s,p)=>s+p.custo,0);
-  const e=r-c,m=r>0?e/r*100:0;
-  document.getElementById('kv-r').textContent=fmtMi(r);
-  document.getElementById('kv-c').textContent=fmtMi(c);
-  document.getElementById('kv-e').textContent=fmtMi(e);
-  document.getElementById('kv-m').textContent=fmtPct(m);
-  document.getElementById('ks-r').textContent=projs.length+' obras';
-  document.getElementById('ks-c').textContent=fmtPct(c/r*100||0)+' da receita';
-  document.getElementById('ks-e').textContent=e>=0?'resultado positivo':'resultado negativo';
-  document.getElementById('kv-e').style.color=e>=0?'var(--green2)':'var(--red2)';
+// ── KPIs (calcula do monthly filtrado) ────────────────────────────
+function setKPIs(monthly, projs){
+  const r = monthly.reduce((s,m)=>s+m.receita,0);
+  const c = monthly.reduce((s,m)=>s+m.custo,0);
+  const e = r-c, mp = r>0 ? e/r*100 : 0;
+  document.getElementById('kv-r').textContent = fmtMi(r);
+  document.getElementById('kv-c').textContent = fmtMi(c);
+  document.getElementById('kv-e').textContent = fmtMi(e);
+  document.getElementById('kv-m').textContent = fmtPct(mp);
+  document.getElementById('ks-r').textContent = projs.length+' obras no periodo';
+  document.getElementById('ks-c').textContent = fmtPct(r>0?c/r*100:0)+' da receita';
+  document.getElementById('ks-e').textContent = e>=0 ? 'resultado positivo' : 'resultado negativo';
+  document.getElementById('kv-e').style.color = e>=0 ? 'var(--green2)' : 'var(--red2)';
 }
 
-// ── TABLE ────────────────────────────────────────────────────────────
-function setTable(projs,monthly){
+// ── TABLE ─────────────────────────────────────────────────────────
+function setTable(projs, monthly){
   const tb=document.getElementById('tbody'); tb.innerHTML='';
   projs.forEach(p=>{
-    const ok=p.ebitda>=0,ec=ok?'var(--green2)':'var(--red2)';
+    const ok=p.ebitda>=0, ec=ok?'var(--green2)':'var(--red2)';
     const tr=document.createElement('tr');
     tr.innerHTML=`<td class="nm">${p.nome}</td>
       <td style="color:var(--text3);font-size:10px">${p.cidade}</td>
@@ -305,7 +353,7 @@ function setTable(projs,monthly){
     tb.appendChild(tr);
   });
   const r=projs.reduce((s,p)=>s+p.receita,0),c=projs.reduce((s,p)=>s+p.custo,0),e=r-c;
-  const ok=e>=0,tr=document.createElement('tr');tr.className='tot';
+  const ok=e>=0, tr=document.createElement('tr'); tr.className='tot';
   tr.innerHTML=`<td class="nm">Total</td><td></td>
     <td class="n" style="color:var(--green2)">${BRL.format(r)}</td>
     <td class="n" style="color:var(--red2)">${BRL.format(c)}</td>
@@ -316,96 +364,85 @@ function setTable(projs,monthly){
     document.getElementById('tbl-period').textContent=ymLbl(monthly[0].date)+' — '+ymLbl(monthly[monthly.length-1].date);
 }
 
-// ── SVG MAP ──────────────────────────────────────────────────────────
-function latLon(lat,lon,W=200,H=240){
-  return [(lon+73)/39*W, (5-lat)/38*H];
-}
-function initMap(projects){
-  const g=document.getElementById('svg-cities');
-  const popup=document.getElementById('city-popup');
-  const mapSec=document.querySelector('.map-section');
-  g.innerHTML='';
-  const cityMap={};
-  projects.forEach(p=>{
-    if(!p.coords)return;
-    if(!cityMap[p.cidade])cityMap[p.cidade]={projects:[],coords:p.coords};
-    cityMap[p.cidade].projects.push(p);
-  });
-  Object.entries(cityMap).forEach(([city,info])=>{
-    const totR=info.projects.reduce((s,p)=>s+p.receita,0);
-    const totC=info.projects.reduce((s,p)=>s+p.custo,0);
-    const good=totR>=totC,col=good?'#34D399':'#F87171';
-    const[cx,cy]=latLon(info.coords[0],info.coords[1]);
-    const SVG='http://www.w3.org/2000/svg';
-    const ring=document.createElementNS(SVG,'circle');
-    ring.setAttribute('cx',cx);ring.setAttribute('cy',cy);ring.setAttribute('r',9);
-    ring.setAttribute('fill','none');ring.setAttribute('stroke',col);ring.setAttribute('stroke-width','0.8');ring.setAttribute('opacity','0.3');
-    g.appendChild(ring);
-    const dot=document.createElementNS(SVG,'circle');
-    dot.setAttribute('cx',cx);dot.setAttribute('cy',cy);dot.setAttribute('r',5);
-    dot.setAttribute('fill',col);dot.setAttribute('opacity','0.9');
-    dot.setAttribute('stroke','#0d1224');dot.setAttribute('stroke-width','1');
-    dot.style.cursor='pointer';dot.style.filter=`drop-shadow(0 0 4px ${col})`;
-    const lbl=document.createElementNS(SVG,'text');
-    lbl.setAttribute('x',cx+7);lbl.setAttribute('y',cy+3);
-    lbl.setAttribute('fill','#8896AB');lbl.setAttribute('font-size','7.5');
-    lbl.setAttribute('font-family','Segoe UI,sans-serif');
-    lbl.textContent=city;
-    dot.addEventListener('mouseenter',()=>{
-      const rows=info.projects.map(p=>{
-        const c2=p.ebitda>=0?'#34D399':'#F87171';
-        return `<div style="margin-bottom:5px"><div style="font-weight:600;color:${c2};font-size:11px">${p.nome}</div>
-          <div style="color:#8896AB;font-size:10px">Rec: <span style="color:#E8EDF5">${fmtMi(p.receita)}</span></div>
-          <div style="color:#8896AB;font-size:10px">EBITDA: <span style="color:${c2}">${fmtMi(p.ebitda)}</span></div></div>`;
-      }).join('<hr style="border:none;border-top:1px solid rgba(255,255,255,.07);margin:4px 0">');
-      popup.innerHTML=`<div style="font-weight:700;color:#E8EDF5;margin-bottom:7px">${city}</div>${rows}`;
-      popup.style.display='block';
-      const r1=mapSec.getBoundingClientRect(),r2=dot.getBoundingClientRect();
-      popup.style.left=(r2.left-r1.left+12)+'px';
-      popup.style.top=(r2.top-r1.top-10)+'px';
-    });
-    dot.addEventListener('mouseleave',()=>popup.style.display='none');
-    g.appendChild(dot);g.appendChild(lbl);
+// ── OBRAS STATUS LIST ─────────────────────────────────────────────
+function renderObrasList(projs){
+  const el = document.getElementById('obras-list');
+  el.innerHTML = '';
+  projs.forEach(p=>{
+    const ok = p.ebitda >= 0;
+    const col = ok ? 'var(--green2)' : 'var(--red2)';
+    const barColor = ok ? '#10B981' : '#EF4444';
+    // barra: 100% custo/receita = 100% da barra; cap at 150% para nao estoura
+    const barW = Math.min(p.pct_custo / 1.5, 100);
+    const div = document.createElement('div');
+    div.className = 'obra-item ' + (ok ? 'ok' : 'nok');
+    div.innerHTML =
+      `<div class="obra-nome" title="${p.nome}">${p.nome}</div>`+
+      `<div class="obra-cidade">${p.cidade}</div>`+
+      `<div class="obra-bar-track"><div class="obra-bar-fill" style="width:${barW.toFixed(1)}%;background:${barColor}"></div></div>`+
+      `<div class="obra-meta">`+
+        `<span class="obra-pct" style="color:${col}">${fmtPct(p.pct_custo)} custo</span>`+
+        `<span class="obra-ebitda" style="color:${col}">${fmtMi(p.ebitda)}</span>`+
+      `</div>`;
+    el.appendChild(div);
   });
 }
 
-// ── TICKER ────────────────────────────────────────────────────────────
+// ── TICKER ────────────────────────────────────────────────────────
 function buildTicker(projects){
   const items=projects.map(p=>{
     const ok=p.pct_custo<100,cls=ok?'pos':'neg',arr=ok?'&#9650;':'&#9660;';
     const ev=fmtMi(Math.abs(p.ebitda)),sign=p.ebitda>=0?'':'-';
-    return `<span class="tick-item"><span class="tick-name">${p.nome}</span>
-      <span class="tick-pct ${cls}">${fmtPct(p.pct_custo)}</span>
-      <span class="${cls}">${arr}</span>
-      <span class="tick-pct ${cls}">${sign}${ev}</span></span>
-      <span class="tick-sep">&#183;</span>`;
+    return `<span class="tick-item"><span class="tick-name">${p.nome}</span>`+
+      `<span class="tick-pct ${cls}">${fmtPct(p.pct_custo)}</span>`+
+      `<span class="${cls}">${arr}</span>`+
+      `<span class="tick-pct ${cls}">${sign}${ev}</span></span>`+
+      `<span class="tick-sep">&#183;</span>`;
   }).join('');
   document.getElementById('ticker-track').innerHTML=items+items;
 }
 
-// ── FILTROS ────────────────────────────────────────────────────────────
+// ── FILTROS + DELAY ───────────────────────────────────────────────
 function getFiltered(){
-  const cidade=document.getElementById('f-cidade').value;
-  const obra=document.getElementById('f-obra').value;
-  const from=document.getElementById('f-from').value.slice(0,7);
-  const to=document.getElementById('f-to').value.slice(0,7);
-  const projs=DATA.projects.filter(p=>
+  const cidade = document.getElementById('f-cidade').value;
+  const obra   = document.getElementById('f-obra').value;
+  const from   = document.getElementById('f-from').value.slice(0,7);
+  const to     = document.getElementById('f-to').value.slice(0,7);
+
+  // Aplica delay na receita: mes i recebe a receita do mes i-delayMeses
+  const allWithDelay = DATA.monthly.map((m,i)=>{
+    const src = i - delayMeses;
+    const r   = src >= 0 ? DATA.monthly[src].receita : 0;
+    return {...m, receita: r};
+  });
+
+  // Filtra por data
+  let monthly = allWithDelay.filter(m=>(!from||m.date>=from)&&(!to||m.date<=to));
+
+  // Reconstroi acumulados dentro do periodo filtrado
+  let ar=0, ac=0;
+  monthly = monthly.map(m=>{
+    ar += m.receita; ac += m.custo;
+    return {...m, acc_receita:ar, acc_custo:ac};
+  });
+
+  // Filtra projetos por cidade/obra (para grafico de barras e tabela)
+  const projs = DATA.projects.filter(p=>
     (!cidade||p.cidade===cidade)&&(!obra||p.nome===obra));
-  let monthly=DATA.monthly.filter(m=>(!from||m.date>=from)&&(!to||m.date<=to));
-  let ar=0,ac=0;
-  monthly=monthly.map(m=>{ar+=m.receita;ac+=m.custo;return{...m,acc_receita:ar,acc_custo:ac}});
-  return{projs,monthly};
+
+  return {projs, monthly};
 }
 
 function applyFilters(){
-  const{projs,monthly}=getFiltered();
-  setKPIs(projs);
+  const {projs, monthly} = getFiltered();
+  setKPIs(monthly, projs);
   buildMonthly(monthly);
   buildProjects(projs);
-  setTable(projs,monthly);
+  setTable(projs, monthly);
+  renderObrasList(projs);
 }
 
-// ── INIT ──────────────────────────────────────────────────────────────
+// ── INIT ──────────────────────────────────────────────────────────
 function populateFilters(){
   const cidades=[...new Set(DATA.projects.map(p=>p.cidade).filter(Boolean))].sort();
   const obras=[...new Set(DATA.projects.map(p=>p.nome))].sort();
@@ -426,7 +463,6 @@ document.getElementById('upd-lbl').textContent='Atualizado '+DATA.updated_at;
 buildTicker(DATA.projects);
 populateFilters();
 applyFilters();
-initMap(DATA.projects);
 </script>
 </body>
 </html>
